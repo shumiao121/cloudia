@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Countdown Skies · Cloudia</title>
+<meta name="description" content="December 1 to New Year’s Day: one real cloud a day, the same for everyone. Draw what you see, then send that day’s New Year card.">
+<link rel="canonical" href="https://getcloudia.com/2027/">
+<meta property="og:title" content="Countdown Skies · 32 clouds to 2027">
+<meta property="og:description" content="One real cloud a day, the same for everyone. Draw what you see, then send that day’s New Year card.">
+<meta property="og:image" content="https://getcloudia.com/2027/img/og.jpg">
+<meta property="og:url" content="https://getcloudia.com/2027/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-itunes-app" content="app-id=6818406818">
+<meta name="theme-color" content="#1B2540">
+<!--
+  跨年云历宣传页（12-01 他说「交审，并制作新年宣传页面」）。和 app 的 Countdown.swift、today/ 的 manifest.countdown 同一张表。
+  规矩照 app：日历上只有今天和之前的几天露出云，以后的只是日子（不打锁、不写「还差几朵」、不算连续）。
+  ?d=2026-12-21 换日期看（测试用）；?lang=zh / ?lang=en；?s=<渠道> 带进 today/ 和商店链接的 ct。
+  不放 cookie；计数照 today/ 那套 GoatCounter（本机预览、?debug、?promo 不发）。
+-->
+<link rel="preload" href="../today/fraunces.woff" as="font" type="font/woff" crossorigin>
+<style>
+@font-face { font-family: "Fraunces"; src: url("../today/fraunces.woff") format("woff"); font-display: swap; }
+:root {
+  --paper: #F7F4EC; --paper-dim: #EAE6DB; --card: #FFFDF8; --ink: #28343E; --ink-soft: #5D6771; --hair: #D9D2C3;
+  --amber: #E6A13A; --amber-deep: #945D16; --red: #C8372D; --night: #1B2540; --night-2: #2C3B63; --dawn: #F3C9A0;
+  --on-night: #F4F1EA; --on-night-soft: #B9C1D6;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --paper: #12171D; --paper-dim: #1C232B; --card: #18202A; --ink: #E9ECEF; --ink-soft: #A3ACB6; --hair: #2E3741;
+    --amber-deep: #F2C27E; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --paper: #12171D; --paper-dim: #1C232B; --card: #18202A; --ink: #E9ECEF; --ink-soft: #A3ACB6; --hair: #2E3741;
+  --amber-deep: #F2C27E; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink);
+  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang SC", "Hiragino Sans GB", sans-serif; }
+[hidden] { display: none !important; }
+a { color: inherit; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, .serif { font-family: Fraunces, Georgia, "Songti SC", serif; font-weight: 600; text-wrap: balance; margin: 0; }
+.eyebrow { font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 999px; font-weight: 600; font-size: 16px;
+  text-decoration: none; border: 0; cursor: pointer; transition: transform .15s ease; }
+.btn:active { transform: scale(.97); }
+.btn.primary { background: var(--amber); color: #23180A; box-shadow: 0 6px 20px rgba(230,161,58,.35); }
+.btn.ghost { background: transparent; color: var(--on-night); box-shadow: inset 0 0 0 1.5px rgba(244,241,234,.45); }
+
+/* ---------- 首屏：夜到天亮，右边是今天那一页撕页日历 ---------- */
+.hero { position: relative; overflow: hidden; color: var(--on-night);
+  background: linear-gradient(172deg, #111A31 0%, var(--night) 38%, var(--night-2) 70%, #6E6A86 88%, var(--dawn) 112%);
+  padding-top: calc(18px + env(safe-area-inset-top, 0px)); padding-bottom: 72px; }
+.snow { position: absolute; inset: 0; pointer-events: none; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: relative; z-index: 2; }
+.brand { font-family: Fraunces, Georgia, serif; font-size: 21px; text-decoration: none; display: inline-flex; align-items: center; gap: 9px; }
+.brand img { width: 30px; height: 30px; border-radius: 8px; }
+.lang { display: inline-flex; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(244,241,234,.35); padding: 3px; }
+.lang button { background: none; border: 0; color: var(--on-night-soft); font: inherit; font-size: 13px; padding: 4px 11px; border-radius: 999px; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: rgba(244,241,234,.16); color: var(--on-night); }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 48px; align-items: center; margin-top: 44px; position: relative; z-index: 1; }
+.hero .eyebrow { color: var(--amber); }
+.hero h1 { font-size: clamp(42px, 7vw, 76px); line-height: 1.02; margin: 12px 0 18px; letter-spacing: -.01em; }
+.hero h1 em { font-style: italic; color: var(--dawn); font-weight: 500; }
+.lede { font-size: clamp(17px, 2.1vw, 20px); color: var(--on-night-soft); max-width: 30em; margin: 0 0 28px; }
+.lede b { color: var(--on-night); font-weight: 600; }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.note { font-size: 13.5px; color: var(--on-night-soft); margin: 16px 0 0; }
+
+/* 撕页日历：和 app 里 GreetingCard.calendarPage 同一副样子（红色装订条、打孔、大数字、倒数那句） */
+.pad { position: relative; justify-self: center; width: min(100%, 420px); }
+.pad::before, .pad::after { content: ""; position: absolute; left: 10px; right: 10px; height: 100%; top: 7px; border-radius: 6px;
+  background: #E9E3D6; box-shadow: 0 2px 0 rgba(0,0,0,.08); z-index: -1; }
+.pad::after { top: 13px; left: 18px; right: 18px; background: #DCD5C6; z-index: -2; }
+.page { background: #FBF9F4; color: #1F2328; border-radius: 6px 6px 8px 8px; box-shadow: 0 24px 60px rgba(5,10,30,.45);
+  transform-origin: 50% 0; animation: hang 1.1s cubic-bezier(.2,.9,.3,1.2) both .15s; overflow: hidden; }
+@keyframes hang { from { transform: translateY(-26px) rotate(-3deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.page-bar { background: var(--red); color: #fff; display: flex; justify-content: space-between; align-items: center; padding: 18px 18px 10px;
+  font: 700 13px/1 "Helvetica Neue", Arial, sans-serif; letter-spacing: .16em; position: relative; }
+.holes { position: absolute; top: 6px; left: 14px; right: 14px; display: flex; justify-content: space-between; }
+.holes i { width: 9px; height: 9px; border-radius: 50%; background: #1B2540; box-shadow: inset 0 1px 1px rgba(0,0,0,.5); }
+.page-body { padding: 4px 22px 18px; border-top: 2px dashed #BDB6A8; }
+.page-num { font: 900 clamp(96px, 16vw, 148px)/0.9 "Helvetica Neue", "Arial Black", Arial, sans-serif; letter-spacing: -.04em; margin: 14px 0 4px; }
+.page-wd { font: 700 15px/1.3 "Helvetica Neue", Arial, "PingFang SC", sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+.page-cd { font: 300 19px/1.35 "Helvetica Neue", Arial, "PingFang SC", sans-serif; color: #3D4148; margin: 2px 0 14px; }
+.pic { position: relative; border-radius: 3px; overflow: hidden; background: #DCE5EE; aspect-ratio: 4 / 3; }
+.pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pic svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pic path { fill: none; stroke: #182030; stroke-linecap: round; stroke-linejoin: round; }
+.saw { font: italic 400 22px/1.3 Didot, "Bodoni 72", Georgia, "Songti SC", serif; margin: 14px 0 2px; min-height: 1.3em; transition: opacity .6s; }
+.credit { font-size: 11px; color: #8A8478; margin: 8px 0 0; overflow-wrap: anywhere; }
+.credit a { color: inherit; }
+
+/* ---------- 分段 ---------- */
+section.band { padding-block: 72px; }
+.band h2 { font-size: clamp(30px, 4.4vw, 44px); line-height: 1.1; margin: 8px 0 12px; }
+.band .eyebrow { color: var(--amber-deep); }
+.band .intro { color: var(--ink-soft); font-size: 18px; max-width: 36em; margin: 0 0 36px; }
+
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; counter-reset: s; margin-bottom: 48px; }
+.step { background: var(--card); border: 1px solid var(--hair); border-radius: 16px; padding: 22px 22px 20px; min-width: 0; }
+.step::before { counter-increment: s; content: counter(s); font-family: Fraunces, Georgia, serif; font-size: 34px; color: var(--amber); line-height: 1; display: block; margin-bottom: 10px; }
+.step h3 { margin: 0 0 6px; font-size: 19px; }
+.step p { margin: 0; color: var(--ink-soft); }
+
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.cards figure { margin: 0; min-width: 0; }
+.cards img { width: 100%; height: auto; display: block; border-radius: 6px; box-shadow: 0 12px 28px rgba(20,30,50,.18); background: var(--paper-dim); }
+.cards figcaption { font-size: 14px; color: var(--ink-soft); margin-top: 10px; }
+.cards figcaption b { color: var(--ink); display: block; font-size: 15px; }
+
+/* 主题曲 */
+.song { background: var(--night); color: var(--on-night); }
+.song .eyebrow { color: var(--amber); }
+.song-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 56px; align-items: center; }
+.song .intro { color: var(--on-night-soft); }
+.phone { position: relative; border-radius: 26px; overflow: hidden; background: #000; aspect-ratio: 9 / 16; box-shadow: 0 30px 70px rgba(0,0,0,.5); max-width: 100%; }
+.phone video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sound { position: absolute; right: 12px; bottom: 12px; background: rgba(10,14,28,.6); color: #fff; border: 0; border-radius: 999px;
+  padding: 8px 14px; font: 600 13.5px/1 inherit; cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.track { display: flex; gap: 14px; align-items: center; margin-top: 8px; color: var(--on-night-soft); font-size: 15px; }
+.track b { color: var(--on-night); font-family: Fraunces, Georgia, serif; font-size: 20px; font-weight: 500; font-style: italic; }
+
+/* 日历 */
+.cal-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.cal-head .serif { font-size: 26px; }
+.cal-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.dow { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); text-align: center; padding-bottom: 4px; }
+.day { position: relative; aspect-ratio: 1 / 1; border-radius: 10px; background: var(--card); border: 1px solid var(--hair);
+  overflow: hidden; text-decoration: none; color: var(--ink); display: block; min-width: 0; }
+.day .n { position: absolute; top: 6px; left: 8px; font: 700 15px/1 "Helvetica Neue", Arial, sans-serif; z-index: 1; }
+.day .tag { position: absolute; left: 7px; right: 6px; bottom: 6px; font-size: 11px; line-height: 1.2; color: var(--ink-soft); z-index: 1; }
+.day.open { border-color: transparent; }
+.day.open img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+.day.open::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.38), transparent 45%, transparent 60%, rgba(0,0,0,.35)); }
+.day.open .n, .day.open .tag { color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.day.open:hover img { transform: scale(1.06); }
+.day.today { outline: 3px solid var(--amber); outline-offset: 2px; }
+.day.special:not(.open) { background: repeating-linear-gradient(135deg, var(--card) 0 8px, var(--paper-dim) 8px 9px); }
+.day.blank { visibility: hidden; }
+.day.jan, .day.jan.special:not(.open) { background: var(--night); color: var(--on-night); border-color: var(--night); }
+.day.jan .tag { color: var(--on-night-soft); }
+.cal-note { color: var(--ink-soft); font-size: 14px; margin: 14px 0 0; }
+
+/* 收尾 */
+.end { text-align: center; padding-block: 80px 56px; }
+.end h2 { font-size: clamp(30px, 5vw, 50px); margin: 10px 0 14px; }
+.end p { color: var(--ink-soft); margin: 0 auto 26px; max-width: 34em; }
+.end .btn.ghost { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--hair); }
+.end .ctas { justify-content: center; }
+footer { border-top: 1px solid var(--hair); padding-block: 22px calc(22px + env(safe-area-inset-bottom, 0px)); font-size: 13px; color: var(--ink-soft); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between; }
+
+@media (max-width: 860px) {
+  .hero-grid, .song-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .hero-grid { margin-top: 28px; }
+  .song-grid .phone { max-width: 320px; justify-self: center; width: 100%; }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .cal { gap: 4px; }
+  .day { border-radius: 7px; }
+  .day .n { top: 4px; left: 5px; font-size: 12.5px; }
+  .day .tag { left: 4px; right: 3px; bottom: 3px; font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dow { font-size: 10.5px; letter-spacing: .04em; }
+}
+@media (prefers-reduced-motion: reduce) { .page { animation: none; } .day.open img { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <canvas class="snow" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="../today/"><img src="img/icon.png" alt="" width="30" height="30"><span data-zh="云想">Cloudia</span></a>
+      <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="zh" lang="zh-Hans">中文</button></div>
+    </div>
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow" data-zh="跨年云历 · 12 月 1 日 — 元旦">Countdown Skies · Dec 1 — Jan 1</p>
+        <h1 data-zh-html="32 朵云，<em>数到 2027</em>">32 clouds <em>to 2027</em></h1>
+        <p class="lede" data-zh-html="从 12 月 1 日到元旦，<b>每天一朵真的云，全世界都是同一朵。</b>画下你看见的，再发一张当天的新年贺卡。">From December 1 to New Year’s Day, <b>one real cloud a day — the same one for everyone.</b> Draw what you see, then send that day’s New Year card.</p>
+        <div class="ctas">
+          <a class="btn primary" id="goToday" href="../today/" data-zh="在今天这朵云上画 →">Draw today’s cloud →</a>
+          <a class="btn ghost" id="store" href="https://apps.apple.com/app/apple-store/id6818406818?pt=129298723&amp;ct=web-2027&amp;mt=8" data-zh="下载云想 App">Get the Cloudia app</a>
+        </div>
+        <p class="note" data-zh="网页上就能画，免费、不用注册。贺卡在 iPhone 和 iPad 的 app 里做。">Free in your browser, no sign-up. New Year cards are made in the iPhone &amp; iPad app.</p>
+      </div>
+
+      <div class="pad">
+        <article class="page" aria-labelledby="pageNum">
+          <div class="page-bar"><span class="holes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="pageMonth">DECEMBER</span><span>2026</span></div>
+          <div class="page-body">
+            <div class="page-num" id="pageNum">1</div>
+            <div class="page-wd" id="pageWd">Tuesday</div>
+            <div class="page-cd" id="pageCd">31 days to 2027</div>
+            <div class="pic"><img id="picImg" alt=""><svg id="picInk" viewBox="0 0 1000 750" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+            <p class="saw" id="saw" aria-live="polite"></p>
+            <p class="credit" id="credit"></p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="band">
+    <div class="wrap">
+      <p class="eyebrow" data-zh="怎么玩">How it works</p>
+      <h2 data-zh="每天一朵云，每天一张贺卡">A cloud a day, a card a day</h2>
+      <p class="intro" data-zh="32 张贺卡不是 32 套模板：每天的日子、那一句倒数、那朵云和你画的，都不一样。">Thirty-two cards, not thirty-two templates: the date, the countdown, the cloud and your drawing change every day.</p>
+      <div class="steps">
+        <div class="step"><h3 data-zh="抬头看">Look up</h3><p data-zh="今天的云人人一样。在东京、纽约还是首尔，看的都是同一朵。">Everyone gets the same cloud today — in Tokyo, New York or Seoul.</p></div>
+        <div class="step"><h3 data-zh="画出来">Draw what you see</h3><p data-zh="一条鲸？一只熊？用手指描出来。画完能看到别人在这朵云里看见了什么。">A whale? A bear? Trace it with your finger, then see what others saw in the same cloud.</p></div>
+        <div class="step"><h3 data-zh="发出去">Send the day’s card</h3><p data-zh="画好的云直接变成当天的新年贺卡，样式已经替你选好，也能自己换。">Your drawing becomes that day’s New Year card, style already picked. Change it if you like.</p></div>
+      </div>
+      <div class="cards" id="cards">
+        <figure><img src="img/card-calendar.webp" data-zh-src="img/card-calendar-zh.webp" alt="" loading="lazy" width="800" height="1000"><figcaption><b data-zh="撕页日历">Calendar page</b><span data-zh="新样式：一天撕一页，数到 2027">New: tear off a page a day, all the way to 2027</span></figcaption></figure>
+        <figure><img src="img/card-forecast.webp" data-zh-src="img/card-forecast-zh.webp" alt="" loading="lazy" width="800" height="1000"><figcaption><b data-zh="天气预报">Forecast</b><span data-zh="明天：100% 会是新的一年">Tomorrow: 100% chance of a new year</span></figcaption></figure>
+        <figure><img src="img/card-museum.webp" data-zh-src="img/card-museum-zh.webp" alt="" loading="lazy" width="800" height="1000"><figcaption><b data-zh="美术馆展签">Museum label</b><span data-zh="把你的云挂进展厅">Hang your cloud in a gallery</span></figcaption></figure>
+        <figure><img src="img/card-booth.webp" data-zh-src="img/card-booth-zh.webp" alt="" loading="lazy" width="800" height="1200"><figcaption><b data-zh="四格照">Photo booth</b><span data-zh="一格一格亮出来">Four frames, one at a time</span></figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band song">
+    <div class="wrap song-grid">
+      <div>
+        <p class="eyebrow" data-zh="主题曲">The song</p>
+        <h2 data-zh="翻日历，倒数，Hello 2027">Flip, count down, hello 2027</h2>
+        <p class="intro" data-zh="三十秒：一页页翻过十二月，跟着歌数到零，然后是大家在云里画出来的东西，一拍一幅。">Thirty seconds: December flips by, the song counts you down, then the things people found in clouds, one per beat.</p>
+        <p class="track"><span aria-hidden="true">♪</span><b>Pencil on the Window</b></p>
+      </div>
+      <div class="phone">
+        <video id="anthem" src="anthem.mp4" poster="img/anthem-poster.jpg" muted loop playsinline preload="metadata" aria-label="Countdown Skies song video"></video>
+        <button type="button" class="sound" id="sound" data-zh="🔈 开声音">🔈 Sound on</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="calendar">
+    <div class="wrap">
+      <p class="eyebrow" data-zh="云历">The calendar</p>
+      <h2 data-zh="这些天的云">The skies so far</h2>
+      <p class="intro" data-zh="之前几天的云都还在，点一朵就能画。以后的日子，到了那天才知道是哪一朵。">Every day so far is still here — tap one to draw it. The rest stay a surprise until their day.</p>
+      <div class="cal-head"><span class="serif" id="calTitle">December 2026</span><span class="small" id="calCount"></span></div>
+      <div class="cal-scroll"><div class="cal" id="cal"></div></div>
+    </div>
+  </section>
+
+  <section class="end">
+    <div class="wrap">
+      <p class="eyebrow" style="color:var(--amber-deep)" id="endEyebrow"></p>
+      <h2 data-zh="今天这朵，你看见了什么？">What do you see in today’s cloud?</h2>
+      <p data-zh="网页上现在就能画。想做贺卡、让画亮起来，就装 app。">Draw it in your browser right now. For the New Year card and the glow, get the app.</p>
+      <div class="ctas">
+        <a class="btn primary" id="goToday2" href="../today/" data-zh="在今天这朵云上画 →">Draw today’s cloud →</a>
+        <a class="btn ghost" id="store2" href="https://apps.apple.com/app/apple-store/id6818406818?pt=129298723&amp;ct=web-2027-end&amp;mt=8" data-zh="App Store 下载">Download on the App Store</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span data-zh="云想 · 每朵云都是 CC0、公有领域或注明出处的真照片">Cloudia · every cloud is a real photo: CC0, public domain or credited</span>
+    <span><a href="../support/" data-zh="帮助">Support</a> · <a href="../privacy-en.html" id="privacy" data-zh="隐私">Privacy</a></span>
+  </div>
+</footer>
+
+<script src="../today/manifest.js?v=46"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var params = new URLSearchParams(location.search);
+
+  // ---------- 语言：和 today/ 共用 cloudia-lang ----------
+  var lang = params.get('lang');
+  try { if (lang) localStorage.setItem('cloudia-lang', lang); else lang = localStorage.getItem('cloudia-lang'); } catch (e) {}
+  var zh = lang === 'zh';
+  var en = {};
+  function applyLang() {
+    document.documentElement.lang = zh ? 'zh-Hans' : 'en';
+    document.title = zh ? '跨年云历 · 云想' : 'Countdown Skies · Cloudia';
+    document.querySelectorAll('[data-zh]').forEach(function (el, i) {
+      var k = el.dataset.k || (el.dataset.k = 'k' + i);
+      if (!(k in en)) en[k] = el.textContent;
+      el.textContent = zh ? el.dataset.zh : en[k];
+    });
+    document.querySelectorAll('[data-zh-html]').forEach(function (el, i) {
+      var k = el.dataset.k || (el.dataset.k = 'h' + i);
+      if (!(k in en)) en[k] = el.innerHTML;
+      el.innerHTML = zh ? el.dataset.zhHtml : en[k];
+    });
+    document.querySelectorAll('img[data-zh-src]').forEach(function (im) {
+      if (!im.dataset.enSrc) im.dataset.enSrc = im.getAttribute('src');
+      im.src = zh ? im.dataset.zhSrc : im.dataset.enSrc;
+    });
+    document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', String((b.dataset.lang === 'zh') === zh)); });
+    $('privacy').href = zh ? '../privacy.html' : '../privacy-en.html';
+    render();
+  }
+  document.querySelectorAll('.lang button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      zh = b.dataset.lang === 'zh';
+      try { localStorage.setItem('cloudia-lang', zh ? 'zh' : 'en'); } catch (e) {}
+      applyLang();
+    });
+  });
+
+  // ---------- 渠道和计数（同 today/） ----------
+  var SRC = (params.get('s') || '').replace(/[^a-z0-9-]/gi, '').slice(0, 20);
+  var tag = SRC ? '2027-' + SRC : '2027';
+  ['goToday', 'goToday2'].forEach(function (id) { $(id).href = '../today/?s=' + encodeURIComponent(tag); });
+  if (SRC) { $('store').href = $('store').href.replace(/ct=[^&]+/, 'ct=web-' + tag); $('store2').href = $('store2').href.replace(/ct=[^&]+/, 'ct=web-' + tag + '-end'); }
+  var NOCOUNT = /^(localhost|127\.0\.0\.1|\[::1\]|.*\.local)$|^(192\.168|10)\.|^$/.test(location.hostname) || params.has('debug') || params.has('promo');
+  function beacon(path, ev) {
+    if (NOCOUNT) return;
+    var q = SRC ? '&q=' + encodeURIComponent('?ref=' + SRC) : '', r = !ev && document.referrer ? '&r=' + encodeURIComponent(document.referrer) : '';
+    try { navigator.sendBeacon('https://getcloudia.goatcounter.com/count?p=' + encodeURIComponent(path) + (ev ? '&e=true' : '') + q + r + '&rnd=' + Math.random().toString(36).slice(2)); } catch (e) {}
+  }
+  beacon('/2027/', false);
+  [['goToday', 'draw'], ['goToday2', 'draw-end'], ['store', 'store'], ['store2', 'store-end']].forEach(function (p) { $(p[0]).addEventListener('click', function () { beacon('/2027/' + p[1], true); }); });
+  if (/Android/.test(navigator.userAgent)) ['store', 'store2'].forEach(function (id) { var a = $(id); a.removeAttribute('href'); a.style.opacity = .55; a.textContent = zh ? '云想在 iPhone 和 iPad 上' : 'Cloudia is on iPhone & iPad'; });
+
+  // ---------- 今天是第几天（本地日子，同 app 的 Countdown.day） ----------
+  var CD = window.MANIFEST.countdown, IDS = CD.ids, Y = CD.newYear;
+  var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(params.get('d') || '');
+  var now = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var start = new Date(Y - 1, 11, 1);
+  var raw = Math.round((today - start) / 864e5) + 1;            // 12-01 是 1
+  var shownTo = Math.max(0, Math.min(raw, IDS.length));          // 之前（12 月前）0 朵；过了元旦全露
+  var pageDay = Math.max(1, Math.min(raw, IDS.length));          // 首屏那页：没到 12 月就是 12-01，过了就是 1-1
+  function dateOf(d) { return new Date(Y - 1, 11, d); }
+  function special(d) {
+    return zh ? { 21: '冬至', 24: '平安夜', 25: '圣诞节', 31: '跨年夜', 32: '新年' }[d]
+              : { 21: 'Solstice', 24: 'Christmas Eve', 25: 'Christmas', 31: 'New Year’s Eve', 32: 'New Year' }[d];
+  }
+  function line(d) {
+    var left = IDS.length - d;
+    var sp = zh ? { 21: '冬至 · 一年里最长的夜', 24: '平安夜', 25: '圣诞节', 31: '跨年夜 · 今晚就是 ' + Y, 32: Y + ' · 新年第一天' }
+                : { 21: 'Solstice · the longest night', 24: 'Christmas Eve', 25: 'Christmas Day', 31: 'New Year’s Eve · ' + Y + ' tonight', 32: 'Hello, ' + Y };
+    if (sp[d]) return sp[d];
+    return zh ? '离 ' + Y + ' 还有 ' + left + ' 天' : (left === 1 ? '1 day to ' + Y : left + ' days to ' + Y);
+  }
+
+  // ---------- 首屏那一页：今天的云，再一笔笔描出「我们看见的」 ----------
+  var item = null;
+  function loadItem(id, cb) {
+    var s = document.createElement('script');
+    s.src = '../today/items/' + id + '.js';
+    s.onload = function () { cb(window.ITEM); };
+    document.head.appendChild(s);
+  }
+  var pageId = IDS[pageDay - 1];
+  $('picImg').src = '../today/items/' + pageId + '.webp';
+  loadItem(pageId, function (it) { item = it; renderCredit(); drawSaw(); });
+
+  function renderPage() {
+    var d = dateOf(pageDay);
+    $('pageMonth').textContent = zh ? (d.getMonth() + 1) + ' 月' : d.toLocaleDateString('en-US', { month: 'long' }).toUpperCase();
+    $('pageMonth').nextElementSibling.textContent = String(d.getFullYear());
+    $('pageNum').textContent = String(d.getDate());
+    $('pageWd').textContent = d.toLocaleDateString(zh ? 'zh-CN' : 'en-US', { weekday: 'long' });
+    $('pageCd').textContent = line(pageDay);
+  }
+  function renderCredit() {
+    if (!item || !item.credit) return;
+    var c = item.credit, el = $('credit'); el.textContent = '';
+    var a = document.createElement('a'); a.href = c.url; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = (zh ? '照片：' : 'Photo: ') + c.title.replace(/\.(jpe?g|png)$/i, '').replace(/_/g, ' ');
+    el.append(a, ' · ' + c.license);
+  }
+  var sawRun = 0;
+  function drawSaw() {
+    if (!item || !item.saw || !item.saw.length) return;
+    var run = ++sawRun, svg = $('picInk'), saw = $('saw');
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // 照片在框里 cover：笔画坐标是照片的 0–1，换成框里的 0–1000 × 0–750
+    var iw = item.w, ih = item.h, box = 1000 / 750, ar = iw / ih;
+    var sx = 1, sy = 1, ox = 0, oy = 0;
+    if (ar > box) { sx = ar / box; ox = (1 - sx) / 2; } else { sy = box / ar; oy = (1 - sy) / 2; }
+    var k = 0;
+    function one() {
+      if (run !== sawRun) return;
+      var r = item.saw[k % item.saw.length]; k++;
+      svg.textContent = '';
+      saw.style.opacity = 0;
+      var paths = r.strokes.map(function (st) {
+        var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        p.setAttribute('d', st.map(function (pt, i) { return (i ? 'L' : 'M') + ((ox + pt[0] * sx) * 1000).toFixed(1) + ' ' + ((oy + pt[1] * sy) * 750).toFixed(1); }).join(''));
+        p.setAttribute('stroke-width', '6'); p.setAttribute('vector-effect', 'non-scaling-stroke');
+        p.style.strokeWidth = '2.4px';
+        svg.appendChild(p); return p;
+      });
+      var total = 0, lens = paths.map(function (p) { var l = p.getTotalLength(); total += l; return l; });
+      var dur = reduce ? 0 : 2600, t0 = null;
+      paths.forEach(function (p, i) { p.style.strokeDasharray = lens[i] + ' ' + lens[i]; p.style.strokeDashoffset = reduce ? 0 : lens[i]; });
+      function step(t) {
+        if (run !== sawRun) return;
+        if (t0 === null) t0 = t;
+        var done = dur ? Math.min(1, (t - t0) / dur) * total : total, acc = 0;
+        paths.forEach(function (p, i) { var l = lens[i]; p.style.strokeDashoffset = Math.max(0, l - Math.max(0, done - acc)); acc += l; });
+        if (done < total) requestAnimationFrame(step);
+        else {
+          var w = zh ? (window.WORDS_ZH && WORDS_ZH[r.word]) || r.word : r.word;
+          saw.textContent = zh ? '我们看见了' + w + '。你呢？' : 'We saw ' + (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w + '. What do you see?';
+          saw.style.opacity = 1;
+          if (item.saw.length > 1 && !reduce) setTimeout(one, 4200);
+        }
+      }
+      requestAnimationFrame(step);
+    }
+    one();
+  }
+
+  // ---------- 日历：周日开头；今天和之前露云，以后只有日子 ----------
+  function renderCal() {
+    var cal = $('cal'); cal.textContent = '';
+    var dows = zh ? ['日', '一', '二', '三', '四', '五', '六'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    dows.forEach(function (w) { var e = document.createElement('div'); e.className = 'dow'; e.textContent = w; cal.appendChild(e); });
+    for (var b = 0; b < dateOf(1).getDay(); b++) { var bl = document.createElement('div'); bl.className = 'day blank'; bl.setAttribute('aria-hidden', 'true'); cal.appendChild(bl); }
+    for (var d = 1; d <= IDS.length; d++) {
+      var open = d <= shownTo, sp = special(d), el = document.createElement(open ? 'a' : 'div');
+      el.className = 'day' + (open ? ' open' : '') + (d === raw ? ' today' : '') + (sp ? ' special' : '') + (d === 32 ? ' jan' : '');
+      var date = dateOf(d);
+      if (open) {
+        el.href = '../today/?i=' + IDS[d - 1] + '&s=' + encodeURIComponent(tag);
+        var im = document.createElement('img'); im.src = '../today/thumbs/' + IDS[d - 1] + '.webp'; im.alt = ''; im.loading = 'lazy'; el.appendChild(im);
+        el.setAttribute('aria-label', date.toLocaleDateString(zh ? 'zh-CN' : 'en-US', { month: 'long', day: 'numeric' }) + (zh ? '，画这一朵' : ', draw this cloud'));
+      }
+      var n = document.createElement('span'); n.className = 'n'; n.textContent = d === 32 ? (zh ? '1/1' : 'Jan 1') : String(date.getDate()); el.appendChild(n);
+      var t = sp || (d === raw ? (zh ? '今天' : 'Today') : '');
+      if (t) { var g = document.createElement('span'); g.className = 'tag'; g.textContent = d === raw && sp ? (zh ? '今天 · ' : 'Today · ') + sp : t; el.appendChild(g); }
+      cal.appendChild(el);
+    }
+    $('calTitle').textContent = zh ? '2026 年 12 月' : 'December 2026';
+    $('calCount').textContent = raw < 1 ? (zh ? '12 月 1 日开始' : 'Starts December 1') : raw > IDS.length ? (zh ? '32 朵都在这儿了' : 'All 32 are here') : line(raw);
+    $('endEyebrow').textContent = raw >= 1 && raw <= IDS.length ? dateOf(raw).toLocaleDateString(zh ? 'zh-CN' : 'en-US', { month: zh ? 'long' : 'short', day: 'numeric' }) + ' · ' + line(raw) : (zh ? '跨年云历' : 'Countdown Skies');
+  }
+
+  function render() { renderPage(); renderCal(); renderCredit(); if (item) drawSaw(); }
+
+  // 中文的词表：用 today/ 的 i18n.js 里那份（模块，只取 WORDS_ZH，不跑它的换字）
+  import('../today/js/i18n.js?v=1').then(function (mod) { window.WORDS_ZH = mod.WORDS_ZH; if (zh && item) drawSaw(); }).catch(function () {});
+
+  // ---------- 主题曲：静音自动放，点了才出声 ----------
+  var v = $('anthem'), snd = $('sound');
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { v.play().catch(function () {}); } else v.pause(); }); }, { threshold: .35 }).observe(v);
+  }
+  snd.addEventListener('click', function () {
+    v.muted = !v.muted;
+    if (!v.muted) { v.currentTime = 0; v.play().catch(function () {}); beacon('/2027/sound', true); }
+    snd.dataset.zh = v.muted ? '🔈 开声音' : '🔇 关声音';
+    snd.textContent = zh ? snd.dataset.zh : (v.muted ? '🔈 Sound on' : '🔇 Sound off');
+  });
+
+  // ---------- 首屏飘雪（很淡，减少动态时不下） ----------
+  var cv = document.querySelector('.snow'), g = cv.getContext('2d'), flakes = [], W = 0, H = 0;
+  function size() { var r = cv.getBoundingClientRect(), dp = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * dp; cv.height = H * dp; g.setTransform(dp, 0, 0, dp, 0, 0); }
+  size(); addEventListener('resize', size);
+  for (var i = 0; i < 70; i++) flakes.push({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.8, v: .08 + Math.random() * .22, p: Math.random() * 6 });
+  function snow(t) {
+    g.clearRect(0, 0, W, H);
+    flakes.forEach(function (f) {
+      f.y += f.v / H * 2.2; if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); }
+      var x = f.x * W + Math.sin(t / 1800 + f.p) * 10;
+      g.globalAlpha = .25 + f.r / 4; g.fillStyle = '#fff'; g.beginPath(); g.arc(x, f.y * H, f.r, 0, 7); g.fill();
+    });
+    requestAnimationFrame(snow);
+  }
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(snow);
+
+  applyLang();
+})();
+</script>
+</body>
+</html>

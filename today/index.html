@@ -222,7 +222,7 @@
   <button id="closeSheet">Close</button>
 </div>
 
-<script src="manifest.js?v=45"></script>
+<script src="manifest.js?v=46"></script>
 <script>
 // 一打开就开始下这张图和它的数据，不等后面几个脚本一轮轮加载（11-18 他嫌图慢）
 (function () {
@@ -230,12 +230,15 @@
   var t = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(); t = new Date(t.getFullYear(), t.getMonth(), t.getDate());
   var n = Math.round((t - new Date(2026, 10, 19)) / 864e5), L = M.daily.length, id = q.get('i') || q.get('c');
   if (!(id && M.items[id])) id = M.daily[((n % L) + L) % L];
+  // 跨年云历（12-01–01-01）：和 app 同一朵
+  var C = M.countdown, k = C ? Math.round((t - new Date(2026, 11, 1)) / 864e5) : -1;
+  if (C && k >= 0 && k < C.ids.length && !(q.get('i') || q.get('c'))) id = C.ids[k];
   if (M.items[id].kind === 'paper') return;
   var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = 'items/' + id + '.webp'; document.head.appendChild(l);
   var s = document.createElement('script'); s.src = 'items/' + id + '.js'; document.head.appendChild(s); window.__item = s;
 })();
 </script>
 <script src="words.js?v=2"></script>
-<script type="module" src="js/app.js?v=46"></script>
+<script type="module" src="js/app.js?v=47"></script>
 </body>
 </html>

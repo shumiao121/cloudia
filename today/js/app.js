@@ -41,7 +41,20 @@ function today() {
 }
 const day = today();
 const n = Math.round((day - new Date(2026, 10, 19)) / 864e5);
-const daily = M.daily[((n % M.daily.length) + M.daily.length) % M.daily.length];
+// 跨年云历（12-01–01-01，和 app 的 Countdown 同一张表）：这些天里今天那朵照日历
+const CD = M.countdown;
+const cdDay = CD ? Math.round((day - new Date(2026, 11, 1)) / 864e5) + 1 : 0;   // 1…32
+const inCountdown = CD && cdDay >= 1 && cdDay <= CD.ids.length;
+const daily = inCountdown ? CD.ids[cdDay - 1] : M.daily[((n % M.daily.length) + M.daily.length) % M.daily.length];
+function countdownLine(d) {
+  const Y = CD.newYear, left = CD.ids.length - d;
+  const special = zh
+    ? { 21: '冬至 · 一年里最长的夜', 24: '平安夜', 25: '圣诞节', 31: `跨年夜 · 今晚就是 ${Y}`, 32: `${Y} · 新年第一天` }
+    : { 21: 'Solstice · the longest night', 24: 'Christmas Eve', 25: 'Christmas Day', 31: `New Year's Eve · ${Y} tonight`, 32: `Hello, ${Y}` };
+  if (special[d]) return special[d];
+  if (zh) return `离 ${Y} 还有 ${left} 天`;
+  return left === 1 ? `1 day to ${Y}` : `${left} days to ${Y}`;
+}
 const asked = params.get('i') || params.get('c');
 const id = asked && M.items[asked] ? asked : daily;
 const isToday = id === daily;
@@ -65,7 +78,9 @@ function makePaper(kind, asp, scale = 1) {
     for (let i = 1, y = step; y < H; y += step, i++) { g.fillStyle = i % 5 ? P.line : P.major; g.fillRect(0, Math.round(y), W, Math.max(1, scale * 1.5)); } }
   return c.toDataURL('image/png');
 }
-$('date').textContent = isToday ? day.toLocaleDateString(zh ? 'zh-CN' : 'en-US', zh ? { month: 'long', day: 'numeric', weekday: 'short' } : { weekday: 'short', month: 'short', day: 'numeric' }) : ({ oldsky: 'Old skies', paper: 'Blank page' }[meta.kind] || 'Clouds');
+$('date').textContent = isToday && inCountdown
+  ? day.toLocaleDateString(zh ? 'zh-CN' : 'en-US', zh ? { month: 'long', day: 'numeric' } : { month: 'short', day: 'numeric' }) + ' · ' + countdownLine(cdDay)
+  : isToday ? day.toLocaleDateString(zh ? 'zh-CN' : 'en-US', zh ? { month: 'long', day: 'numeric', weekday: 'short' } : { weekday: 'short', month: 'short', day: 'numeric' }) : ({ oldsky: 'Old skies', paper: 'Blank page' }[meta.kind] || 'Clouds');
 
 const touchy = matchMedia('(pointer: coarse)').matches;
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
