@@ -5,6 +5,7 @@ import { STICKERS, PACKS, FONTS, icon, textRatio } from './stickers.js';
 import { stepInside } from './inside.js';
 import { enterWorld } from './world.js';
 import { enterSky } from './sky.js?v=45';
+import { startFx } from './fx.js?v=2';
 import { zh, T, W, toEn, WORDS_ZH, startI18n } from './i18n.js?v=1';
 startI18n();   // 11-21 中英两版：默认英文，首屏右上角切换   // sky.js 常改，带版本号免得浏览器用旧的
 
@@ -24,7 +25,7 @@ const SRC = (() => {
 })();
 const ctOf = feature => SRC ? `web-${SRC}-${feature}` : `web-${feature}`;
 // 11-22：自己测的不算——本机预览（localhost、127.0.0.1、局域网 IP、file://）、带 ?debug / ?promo 的都不发（原来本机测一回就进了统计）
-const NOCOUNT = /^(localhost|127\.0\.0\.1|\[::1\]|.*\.local)$|^(192\.168|10)\.|^$/.test(location.hostname) || params.has('debug') || params.has('promo');
+const NOCOUNT = /^(localhost|127\.0\.0\.1|\[::1\]|.*\.local)$|^(192\.168|10)\.|^$/.test(location.hostname) || params.has('debug') || params.has('promo') || params.has('fx');
 function beacon(path, event) {
   if (!GC || NOCOUNT) return;
   const q = SRC ? `&q=${encodeURIComponent('?ref=' + SRC)}` : '', r = !event && document.referrer ? `&r=${encodeURIComponent(document.referrer)}` : '';
@@ -106,6 +107,10 @@ const board = new Board(fig, photo, {
   onNote: what => { if (what === 'fill') toast('Close the shape first — the color would spill out.'); },
 });
 if (location.hostname === 'localhost' || params.has('debug')) window.__board = board;   // 测试、做宣传片时直接往画板里放画
+// 12-04：画画时天上偶尔路过一群鸟、一道彩虹、晚上一颗流星；画完一只鸟从画里飞出去（js/fx.js）
+const FX = ['birds', 'flock', 'geese', 'swallows', 'raptor', 'rainbow', 'meteor', 'flyout', 'all'].includes(params.get('fx')) ? params.get('fx') : null;
+const fx = paperMode ? null : startFx({ board, figure: fig, count, force: FX,
+  canRun: () => stage === 'draw' && started && ITEM.kind === 'cloud' });
 $('zoomReset').onclick = () => board.resetZoom();
 $('zoomIn').onclick = () => board.zoomBy(1.5);
 $('zoomOut').onclick = () => board.zoomBy(1 / 1.5);
@@ -292,7 +297,12 @@ for (const b of $('tabs').children) b.onclick = () => tab(b.dataset.tab);
 $('undo').onclick = () => board.undo();
 $('redo').onclick = () => board.redo();
 $('clear').onclick = () => board.clear();
-$('done').onclick = () => { if (focused) setFocus(false); setStage('name'); count('done'); setTimeout(() => $('word').focus({ preventScroll: true }), 60); $('naming').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+$('done').onclick = () => {
+  if (focused) setFocus(false);
+  const flew = !!fx && fx.flyout();   // 一只鸟从画里飞出去：等它飞一会儿再往下滚到起名
+  setStage('name'); count('done'); setTimeout(() => $('word').focus({ preventScroll: true }), flew ? 1300 : 60);
+  setTimeout(() => $('naming').scrollIntoView({ behavior: 'smooth', block: 'center' }), flew ? 1200 : 0);
+};
 $('back').onclick = () => setStage('draw');
 $('drawMore').onclick = () => { setStage('draw'); setTimeout(() => $('ask').scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); };
 $('skip').onclick = () => { said = ''; setStage('reveal'); };
