@@ -5,7 +5,7 @@ import { STICKERS, PACKS, FONTS, icon, textRatio } from '/today/js/stickers.js';
 import { stepInside } from '/today/js/inside.js';
 import { enterWorld } from '/today/js/world.js';
 import { enterSky } from '/today/js/sky.js?v=45';
-import { startFx } from './fx.js?v=1';
+import { startFx } from './fx.js?v=2';
 import { zh, T, W, toEn, WORDS_ZH, startI18n } from '/today/js/i18n.js?v=1';
 startI18n();   // 11-21 中英两版：默认英文，首屏右上角切换   // sky.js 常改，带版本号免得浏览器用旧的
 
@@ -108,7 +108,7 @@ const board = new Board(fig, photo, {
 });
 if (location.hostname === 'localhost' || params.has('debug')) window.__board = board;   // 测试、做宣传片时直接往画板里放画
 // 12-04：画画时天上偶尔路过一群鸟、一道彩虹、晚上一颗流星；画完一只鸟从画里飞出去（js/fx.js）
-const FX = ['birds', 'rainbow', 'meteor', 'flyout', 'all'].includes(params.get('fx')) ? params.get('fx') : null;
+const FX = ['birds', 'flock', 'geese', 'swallows', 'raptor', 'rainbow', 'meteor', 'flyout', 'all'].includes(params.get('fx')) ? params.get('fx') : null;
 const fx = paperMode ? null : startFx({ board, figure: fig, count, force: FX,
   canRun: () => stage === 'draw' && started && ITEM.kind === 'cloud' });
 $('zoomReset').onclick = () => board.resetZoom();
