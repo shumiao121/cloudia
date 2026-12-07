@@ -24,6 +24,7 @@ function star(c, x, y, r) {
 export const PACKS = [
   { id: 'faces', name: 'Faces' }, { id: 'feelings', name: 'Feelings' }, { id: 'weather', name: 'Weather' }, { id: 'parts', name: 'Wings & tails' },
   { id: 'things', name: 'Little things' }, { id: 'space', name: 'Space' }, { id: 'fun', name: 'Fun' },
+  { id: 'holiday', name: 'Holiday', season: true },   // 12-07：节日（12-1 到 1-6）才摆出来，排在 Faces 后面
 ];
 const FACES = [
   { id: 'eyes', name: 'Two eyes', ratio: 2, draw(c, w, h) { const s = h * 0.06; eye(c, w * 0.27, h * 0.5, h * 0.36, s); eye(c, w * 0.73, h * 0.5, h * 0.36, s); } },
@@ -363,9 +364,62 @@ const FEELINGS = [
   } },
 ];
 
-FACES.forEach(s => s.pack = 'faces'); WEATHER.forEach(s => s.pack = 'weather'); PARTS.forEach(s => s.pack = 'parts'); FUN.forEach(s => s.pack = 'fun');
+// ---------- 节日（12-07）：给云戴顶圣诞帽、挂个彩球——和眼睛一个道理，贴上去它就过节了 ----------
+const HOLIDAY = [
+  { id: 'santahat', name: 'Santa hat', ratio: 1.15, draw(c, w, h) {
+    c.beginPath(); c.moveTo(w * 0.1, h * 0.78); c.bezierCurveTo(w * 0.2, h * 0.3, w * 0.5, h * 0.06, w * 0.82, h * 0.2); c.bezierCurveTo(w * 0.9, h * 0.32, w * 0.86, h * 0.48, w * 0.8, h * 0.5);
+    c.bezierCurveTo(w * 0.74, h * 0.34, w * 0.66, h * 0.32, w * 0.6, h * 0.4); c.quadraticCurveTo(w * 0.78, h * 0.58, w * 0.88, h * 0.78); c.closePath();
+    c.fillStyle = '#E5484D'; c.fill(); outline(c, h * 0.05); c.stroke();
+    ellipse(c, w * 0.82, h * 0.52, h * 0.11, h * 0.11); c.fillStyle = '#fff'; c.fill(); c.stroke();
+    c.beginPath(); c.roundRect(w * 0.04, h * 0.72, w * 0.9, h * 0.22, h * 0.11); c.fillStyle = '#fff'; c.fill(); c.stroke();
+  } },
+  { id: 'bauble', name: 'Bauble', ratio: 0.85, draw(c, w, h) {
+    outline(c, h * 0.045);
+    c.beginPath(); c.arc(w * 0.5, h * 0.1, h * 0.06, 0, Math.PI * 2); c.stroke();
+    c.beginPath(); c.roundRect(w * 0.37, h * 0.13, w * 0.26, h * 0.12, h * 0.02); c.fillStyle = '#E2B24A'; c.fill(); c.stroke();
+    ellipse(c, w * 0.5, h * 0.6, w * 0.44, h * 0.36); c.fillStyle = '#3B6FE0'; c.fill(); c.stroke();
+    c.save(); ellipse(c, w * 0.5, h * 0.6, w * 0.44, h * 0.36); c.clip();
+    c.fillStyle = '#F5C542'; c.fillRect(0, h * 0.52, w, h * 0.08); c.fillStyle = '#fff'; for (const x of [0.25, 0.5, 0.75]) { star(c, w * x, h * 0.75, h * 0.06); c.fill(); }
+    c.restore(); ellipse(c, w * 0.5, h * 0.6, w * 0.44, h * 0.36); c.stroke();
+    ellipse(c, w * 0.32, h * 0.44, w * 0.06, h * 0.08, -0.5); c.fillStyle = 'rgba(255,255,255,.75)'; c.fill();
+  } },
+  { id: 'stocking', name: 'Stocking', ratio: 0.8, draw(c, w, h) {
+    outline(c, h * 0.045);
+    c.beginPath(); c.moveTo(w * 0.24, h * 0.22); c.lineTo(w * 0.24, h * 0.62); c.quadraticCurveTo(w * 0.08, h * 0.7, w * 0.12, h * 0.84); c.quadraticCurveTo(w * 0.2, h * 0.98, w * 0.5, h * 0.94);
+    c.quadraticCurveTo(w * 0.86, h * 0.9, w * 0.78, h * 0.72); c.lineTo(w * 0.76, h * 0.22); c.closePath(); c.fillStyle = '#E5484D'; c.fill(); c.stroke();
+    c.save(); c.clip(); c.fillStyle = '#3FA45B'; for (const y of [0.42, 0.56]) c.fillRect(0, h * y, w, h * 0.05); c.restore();
+    c.beginPath(); c.roundRect(w * 0.16, h * 0.04, w * 0.68, h * 0.2, h * 0.08); c.fillStyle = '#fff'; c.fill(); c.stroke();
+  } },
+  { id: 'candycane', name: 'Candy cane', ratio: 0.6, draw(c, w, h) {
+    const path = () => { c.beginPath(); c.moveTo(w * 0.62, h * 0.95); c.lineTo(w * 0.62, h * 0.3); c.arc(w * 0.38, h * 0.3, w * 0.24, 0, Math.PI, true); c.lineTo(w * 0.14, h * 0.4); };
+    c.lineCap = 'round'; path(); c.strokeStyle = INK; c.lineWidth = w * 0.3; c.stroke();
+    path(); c.strokeStyle = '#fff'; c.lineWidth = w * 0.21; c.stroke();
+    path(); c.strokeStyle = '#E5484D'; c.lineWidth = w * 0.21; c.setLineDash([w * 0.12, w * 0.12]); c.lineCap = 'butt'; c.stroke(); c.setLineDash([]);
+  } },
+  { id: 'holly', name: 'Holly', ratio: 1.4, draw(c, w, h) {
+    outline(c, h * 0.04);
+    for (const sg of [-1, 1]) {
+      c.save(); c.translate(w * 0.5, h * 0.55); c.scale(sg, 1); c.rotate(-0.25);
+      c.beginPath(); c.moveTo(0, 0);
+      for (let i = 1; i <= 4; i++) c.quadraticCurveTo(w * (0.11 * i - 0.05), -h * 0.2, w * 0.11 * i, -h * (i % 2 ? 0.06 : 0.1));
+      for (let i = 4; i >= 1; i--) c.quadraticCurveTo(w * (0.11 * i - 0.05), h * 0.14, w * 0.11 * (i - 1), h * (i % 2 ? 0.08 : 0.04));
+      c.closePath(); c.fillStyle = '#2F8F4E'; c.fill(); c.stroke(); c.restore();
+    }
+    c.fillStyle = '#E5484D'; for (const [x, y] of [[0.44, 0.5], [0.56, 0.5], [0.5, 0.66]]) { ellipse(c, w * x, h * y, h * 0.11, h * 0.11); c.fill(); c.stroke(); }
+  } },
+  { id: 'bell', name: 'Bell', ratio: 1, draw(c, w, h) {
+    outline(c, h * 0.045);
+    c.beginPath(); c.moveTo(w * 0.5, h * 0.12); c.bezierCurveTo(w * 0.24, h * 0.12, w * 0.26, h * 0.5, w * 0.16, h * 0.72); c.lineTo(w * 0.84, h * 0.72); c.bezierCurveTo(w * 0.74, h * 0.5, w * 0.76, h * 0.12, w * 0.5, h * 0.12); c.closePath();
+    c.fillStyle = '#F5C542'; c.fill(); c.stroke();
+    c.beginPath(); c.roundRect(w * 0.1, h * 0.7, w * 0.8, h * 0.1, h * 0.05); c.fillStyle = '#E2B24A'; c.fill(); c.stroke();
+    ellipse(c, w * 0.5, h * 0.86, h * 0.08, h * 0.08); c.fillStyle = '#C98E2A'; c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(w * 0.42, h * 0.14); c.quadraticCurveTo(w * 0.5, h * 0.0, w * 0.6, h * 0.08); c.strokeStyle = '#E5484D'; c.lineWidth = h * 0.06; c.stroke();
+  } },
+];
+
+FACES.forEach(s => s.pack = 'faces'); HOLIDAY.forEach(s => s.pack = 'holiday'); WEATHER.forEach(s => s.pack = 'weather'); PARTS.forEach(s => s.pack = 'parts'); FUN.forEach(s => s.pack = 'fun');
 THINGS.forEach(s => s.pack = 'things'); SPACE.forEach(s => s.pack = 'space'); FEELINGS.forEach(s => s.pack = 'feelings');
-export const STICKERS = [...FACES, ...WEATHER, ...PARTS, ...FUN, ...THINGS, ...SPACE, ...FEELINGS];
+export const STICKERS = [...FACES, ...WEATHER, ...PARTS, ...FUN, ...THINGS, ...SPACE, ...FEELINGS, ...HOLIDAY];
 export const byId = Object.fromEntries(STICKERS.map(s => [s.id, s]));
 
 // ---------- 文字：三种字，白边，贴在什么底上都看得清 ----------

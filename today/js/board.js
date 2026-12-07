@@ -3,13 +3,13 @@
 // 笔 12 种（见 PENS），另有形状（直线、箭头、方框、椭圆）、填色桶、吸管、对称（左右、四向、六瓣）。
 // 坐标一律存成照片里的 0…1，线宽按照片宽的比例存，换尺寸、导出大图都照着重画。
 // 抬笔只把这一笔并进去；撤回从最近的快照往后重放。放大（两指 / Ctrl+滚轮）只动 .zoomer，停下再提高画布分辨率。
-import { byId as STICKER, paint as paintSticker, paintText, textRatio } from './stickers.js';
+import { byId as STICKER, paint as paintSticker, paintText, textRatio } from './stickers.js?v=2';
 
 export const PENS = ['ink', 'pencil', 'brush', 'marker', 'highlighter', 'crayon', 'calligraphy', 'airbrush', 'neon', 'rainbow', 'dashed', 'eraser'];
 // 11-18 第二包「好玩的笔」：一路盖章（闪光、爱心、泡泡、彩纸屑、爪印、毛）和两种质感（水彩、粉笔）
 export const FUN_PENS = ['sparkle', 'hearts', 'bubbles', 'confetti', 'paws', 'fur', 'watercolor', 'chalk'];
 export const PEN_NAMES = { ink: 'Ink', pencil: 'Pencil', brush: 'Brush', marker: 'Marker', highlighter: 'Highlighter', crayon: 'Crayon', calligraphy: 'Calligraphy', airbrush: 'Airbrush', neon: 'Neon', rainbow: 'Rainbow', dashed: 'Dashed', eraser: 'Eraser',
-  sparkle: 'Sparkle', hearts: 'Hearts', bubbles: 'Bubbles', confetti: 'Confetti', paws: 'Paw prints', fur: 'Fur', watercolor: 'Watercolor', chalk: 'Chalk' };
+  sparkle: 'Sparkle', hearts: 'Hearts', bubbles: 'Bubbles', confetti: 'Confetti', paws: 'Paw prints', fur: 'Fur', watercolor: 'Watercolor', chalk: 'Chalk', lights: 'Lights' };
 export const SHAPES = ['line', 'arrow', 'rect', 'ellipse'];
 export const COLORS = ['#1A1B24', '#FFFFFF', '#E5484D', '#F28C28', '#F5C542', '#3FA45B', '#3B6FE0', '#E66FA8'];
 export const SYMS = { off: 1, m2: 2, m4: 4, r6: 6 };
@@ -22,6 +22,7 @@ const PEN = {
   sparkle: { k: 3.2, alpha: 1, full: true }, hearts: { k: 3.4, alpha: 1, full: true }, bubbles: { k: 3.4, alpha: 1, full: true },
   confetti: { k: 3.8, alpha: 1, full: true }, paws: { k: 3.2, alpha: 1, full: true }, fur: { k: 2.6, alpha: 1, full: true },
   watercolor: { k: 3.2, alpha: 0.6, full: true }, chalk: { k: 2.2, alpha: 0.88 },
+  lights: { k: 2.6, alpha: 1, full: true },   // 12-07 彩灯：节日（12-1 到 1-6）才摆在「好玩的笔」第一个，存下的画任何时候都照样重画
 };
 const STAMP = new Set(['sparkle', 'hearts', 'bubbles', 'confetti', 'paws', 'fur']);
 /** 粗细滑杆 1…100 → 线宽（照片宽的比例） */
@@ -77,6 +78,7 @@ function drawOne(ctx, s, W, H, from, tail) {
   if (s.t === 'airbrush') return drawSpray(ctx, s, W, H, from);
   if (s.t === 'neon' || s.t === 'dashed' || s.t === 'watercolor') return drawWhole(ctx, s, W, H);
   if (STAMP.has(s.t)) return drawStamps(ctx, s, W, H);
+  if (s.t === 'lights') return drawLights(ctx, s, W, H);
   if (s.t === 'crayon' || s.t === 'pencil' || s.t === 'chalk') ctx.strokeStyle = ctx.fillStyle = grain(ctx, col, s.t === 'chalk' ? 'chalk' : s.t === 'pencil');
   else ctx.strokeStyle = ctx.fillStyle = col;
   if (s.t === 'highlighter') ctx.lineCap = 'butt';
@@ -188,6 +190,34 @@ function drawStamps(ctx, s, W, H) {
       ctx.strokeStyle = s.c; ctx.lineWidth = Math.max(0.8, w * 0.055);
       ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.quadraticCurveTo(q.x + Math.cos(ang) * len * 0.5 + Math.cos(q.a) * len * 0.2, q.y + Math.sin(ang) * len * 0.5 + Math.sin(q.a) * len * 0.2, q.x + Math.cos(ang) * len, q.y + Math.sin(ang) * len); ctx.stroke();
     }
+  }
+}
+
+// ---------- 彩灯：一根电线（笔的颜色）沿着笔迹走，每隔一段挂一颗灯泡，红黄绿蓝粉轮着，带一圈光 ----------
+const BULB = ['#FF4D4D', '#FFC23D', '#3FCB6E', '#4FA3FF', '#FF6FCB'];
+function drawLights(ctx, s, W, H) {
+  const w = s.w * W, pts = stampsAlong(s.p, W, H, Math.max(3, w * 1.7));
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = s.c; ctx.lineWidth = Math.max(1, w * 0.09); pathOf(ctx, s.p, W, H); ctx.stroke();
+  const at = pts.map(q => {
+    let nx = -Math.sin(q.a), ny = Math.cos(q.a); if (ny < 0) { nx = -nx; ny = -ny; }   // 灯往下垂：法线挑朝下的那边
+    if (ny < 0.35) { nx = 0; ny = 1; }
+    return { x: q.x, y: q.y, nx, ny, col: BULB[q.i % BULB.length] };
+  });
+  for (const b of at) {   // 先画光晕，免得盖住旁边的灯泡
+    const cx = b.x + b.nx * w * 0.46, cy = b.y + b.ny * w * 0.46, R = w * 1.1;
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+    const [r, gg, bb] = hex(b.col);
+    g.addColorStop(0, `rgba(${r},${gg},${bb},0.55)`); g.addColorStop(0.45, `rgba(${r},${gg},${bb},0.2)`); g.addColorStop(1, `rgba(${r},${gg},${bb},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+  }
+  for (const b of at) {
+    const ang = Math.atan2(b.ny, b.nx) - Math.PI / 2;
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(ang);
+    ctx.fillStyle = s.c; ctx.fillRect(-w * 0.09, 0, w * 0.18, w * 0.16);                               // 灯座
+    ctx.fillStyle = b.col; ctx.beginPath(); ctx.ellipse(0, w * 0.46, w * 0.22, w * 0.34, 0, 0, Math.PI * 2); ctx.fill();   // 灯泡
+    ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.ellipse(-w * 0.07, w * 0.36, w * 0.055, w * 0.11, 0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
   }
 }
 

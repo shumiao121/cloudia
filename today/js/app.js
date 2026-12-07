@@ -1,12 +1,13 @@
 // 网页「今天这朵」的页面逻辑（11-17 第二版，11-18 第三版「工作台」）：
 // 挑图 → 画（12 支笔 / 形状 / 填色 / 对称 / 贴纸 / 文字）→ 起名 → 揭晓「我们看见的」→ 两张图分享 → 屋子里换一张。
-import { Board, PENS, FUN_PENS, PEN_NAMES, SHAPES, COLORS, sizeToWidth, drawStroke } from './board.js';
-import { STICKERS, PACKS, FONTS, icon, textRatio } from './stickers.js';
+import { Board, PENS, FUN_PENS, PEN_NAMES, SHAPES, COLORS, sizeToWidth, drawStroke } from './board.js?v=2';
+import { STICKERS, PACKS, FONTS, icon, textRatio } from './stickers.js?v=2';
 import { stepInside } from './inside.js';
 import { enterWorld } from './world.js';
-import { enterSky } from './sky.js?v=45';
-import { startFx } from './fx.js?v=2';
-import { zh, T, W, toEn, WORDS_ZH, startI18n } from './i18n.js?v=1';
+import { enterSky } from './sky.js?v=46';
+import { startFx } from './fx.js?v=3';
+import { seasonOf, northern, mountTree, startSnow } from './season.js?v=1';
+import { zh, T, W, toEn, WORDS_ZH, startI18n } from './i18n.js?v=2';
 startI18n();   // 11-21 中英两版：默认英文，首屏右上角切换   // sky.js 常改，带版本号免得浏览器用旧的
 
 const $ = id => document.getElementById(id);
@@ -56,6 +57,9 @@ function countdownLine(d) {
   if (zh) return `离 ${Y} 还有 ${left} 天`;
   return left === 1 ? `1 day to ${Y}` : `${left} days to ${Y}`;
 }
+// 12-07 节日（12-1 到 1-6）：首屏一棵金线树、飘雪；彩灯笔和节日贴纸摆出来；24/25 雪橇、31/1-1 烟花（js/season.js）
+const SEASON = seasonOf(day);
+if (SEASON && $('hero')) { mountTree($('hero'), SEASON, { zh, count }); if (northern()) startSnow($('hero')); }
 const asked = params.get('i') || params.get('c');
 const id = asked && M.items[asked] ? asked : daily;
 const isToday = id === daily;
@@ -108,8 +112,8 @@ const board = new Board(fig, photo, {
 });
 if (location.hostname === 'localhost' || params.has('debug')) window.__board = board;   // 测试、做宣传片时直接往画板里放画
 // 12-04：画画时天上偶尔路过一群鸟、一道彩虹、晚上一颗流星；画完一只鸟从画里飞出去（js/fx.js）
-const FX = ['birds', 'flock', 'geese', 'swallows', 'raptor', 'rainbow', 'meteor', 'flyout', 'all'].includes(params.get('fx')) ? params.get('fx') : null;
-const fx = paperMode ? null : startFx({ board, figure: fig, count, force: FX,
+const FX = ['birds', 'flock', 'geese', 'swallows', 'raptor', 'rainbow', 'meteor', 'sleigh', 'fireworks', 'flyout', 'all'].includes(params.get('fx')) ? params.get('fx') : null;
+const fx = paperMode ? null : startFx({ board, figure: fig, count, force: FX, holiday: SEASON?.holiday || null,
   canRun: () => stage === 'draw' && started && ITEM.kind === 'cloud' });
 $('zoomReset').onclick = () => board.resetZoom();
 $('zoomIn').onclick = () => board.zoomBy(1.5);
@@ -171,7 +175,7 @@ const cssVar = v => getComputedStyle(document.documentElement).getPropertyValue(
 function previewColor() { return board.color === '#FFFFFF' ? '#9AA3AD' : board.color === COLORS[0] ? cssVar('--ink') : board.color; }
 function wave() { const pts = []; for (let i = 0; i <= 18; i++) { const t = i / 18; pts.push([0.1 + t * 0.8, 0.5 + Math.sin(t * Math.PI * 2) * 0.24, 0]); } return pts; }
 const PREVIEW_W = { ink: 0.05, pencil: 0.03, brush: 0.08, marker: 0.11, highlighter: 0.14, crayon: 0.08, calligraphy: 0.11, airbrush: 0.22, neon: 0.05, rainbow: 0.07, dashed: 0.045,
-  sparkle: 0.13, hearts: 0.12, bubbles: 0.13, confetti: 0.2, paws: 0.15, fur: 0.11, watercolor: 0.14, chalk: 0.1 };
+  sparkle: 0.13, hearts: 0.12, bubbles: 0.13, confetti: 0.2, paws: 0.15, fur: 0.11, watercolor: 0.14, chalk: 0.1, lights: 0.15 };
 function toolButton(parent, label, data) {
   const b = document.createElement('button'); b.className = 'pen'; Object.assign(b.dataset, data); b.title = label;
   const c = document.createElement('canvas'); const dpr = Math.min(devicePixelRatio || 1, 2); c.width = 44 * dpr; c.height = 20 * dpr;
@@ -179,7 +183,7 @@ function toolButton(parent, label, data) {
 }
 for (const p of PENS) toolButton($('pens'), PEN_NAMES[p], { pen: p }).onclick = () => { board.pen = p; setTool('pen'); };
 toolButton($('pens'), 'Fill', { tool: 'fill' }).onclick = () => setTool('fill');
-for (const p of FUN_PENS) toolButton($('funPens'), PEN_NAMES[p], { pen: p }).onclick = () => { board.pen = p; setTool('pen'); };
+for (const p of SEASON ? ['lights', ...FUN_PENS] : FUN_PENS) toolButton($('funPens'), PEN_NAMES[p], { pen: p }).onclick = () => { board.pen = p; setTool('pen'); };
 for (const k of SHAPES) toolButton($('shapes'), { line: 'Line', arrow: 'Arrow', rect: 'Box', ellipse: 'Circle' }[k], { shape: k }).onclick = () => { board.shape = k; setTool('shape'); };
 $('shapeFill').onchange = e => { board.shapeFilled = e.target.checked; previews(); };
 
@@ -249,7 +253,7 @@ function tray() {
   }
   for (const b of $('packs').children) b.setAttribute('aria-pressed', b.dataset.pack === packNow);
 }
-for (const p of PACKS) { const b = document.createElement('button'); b.className = 'chip'; b.dataset.pack = p.id; b.textContent = p.name; b.onclick = () => { packNow = p.id; tray(); }; $('packs').appendChild(b); }
+for (const p of SEASON ? [PACKS[0], PACKS.find(q => q.id === 'holiday'), ...PACKS.slice(1).filter(q => !q.season)] : PACKS.filter(q => !q.season)) { const b = document.createElement('button'); b.className = 'chip'; b.dataset.pack = p.id; b.textContent = p.name; b.onclick = () => { packNow = p.id; tray(); }; $('packs').appendChild(b); }
 $('objFront').onclick = () => board.arrangeSelected('front');
 $('objBack').onclick = () => board.arrangeSelected('back');
 $('objCopy').onclick = () => board.arrangeSelected('copy');

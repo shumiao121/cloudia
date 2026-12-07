@@ -282,6 +282,25 @@ figure.board.loading img { opacity: 0; }
   box-shadow: 0 8px 28px rgba(15, 25, 35, .22); }
 .hero-go:hover { background: #2b3843; }
 .hero-go:focus-visible { outline: 3px solid #ffd27a; outline-offset: 3px; }
+/* 12-07 节日：首屏右下角一棵金线树（一天亮一颗灯）、飘雪。js/season.js */
+.hero canvas.xmas-snow { opacity: 1; pointer-events: none; cursor: auto; transition: none; }
+.xmas-tree { position: absolute; z-index: 1; right: max(3.5%, env(safe-area-inset-right, 0px)); bottom: max(5.5%, env(safe-area-inset-bottom, 0px));
+  height: clamp(130px, 27%, 240px); aspect-ratio: 160 / 186; padding: 0; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.xmas-tree:focus-visible { outline: 3px solid #ffd27a; outline-offset: 4px; border-radius: 12px; }
+.xmas-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.xmas-on { animation: xmasTwinkle 3s ease-in-out infinite; }
+.xmas-new { animation: xmasNew 1.6s ease-out 1.2s 2 both, xmasTwinkle 3s ease-in-out 4.4s infinite; transform-box: fill-box; transform-origin: center; }
+.xmas-star { animation: xmasTwinkle 4s ease-in-out infinite; }
+@keyframes xmasTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: .62; } }
+@keyframes xmasNew { 0% { transform: scale(1); } 30% { transform: scale(2.1); } 100% { transform: scale(1); } }
+.xmas-tip { position: absolute; z-index: 2; right: max(3.5%, env(safe-area-inset-right, 0px)); bottom: calc(max(5.5%, env(safe-area-inset-bottom, 0px)) + clamp(130px, 27%, 240px) + 8px);
+  max-width: min(320px, 80vw); padding: 8px 12px; border-radius: 12px; background: rgba(31,42,51,.88); color: #fff; font-size: 13.5px; line-height: 1.4; }
+/* 手机竖着：右下角让给主按钮和转动条，树站到转动条上面 */
+@media (max-width: 640px) {
+  .xmas-tree { height: clamp(110px, 19%, 150px); bottom: calc(max(5.5%, env(safe-area-inset-bottom, 0px)) + 112px); }
+  .xmas-tip { bottom: calc(max(5.5%, env(safe-area-inset-bottom, 0px)) + 112px + clamp(110px, 19%, 150px) + 8px); }
+}
+@media (prefers-reduced-motion: reduce) { .xmas-on, .xmas-new, .xmas-star { animation: none; } }
 #ask { scroll-margin-top: 12px; }
 /* 导出键（11-20）：和 Done 一排，别被挤成两行 */
 #exportBtn { white-space: nowrap; padding-left: 12px; padding-right: 12px; }

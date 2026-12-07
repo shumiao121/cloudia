@@ -6,7 +6,8 @@
 // - 稀有：一次打开最多 6 回，彩虹最多 1 回，流星最多 3 回；流星只在看的人当地晚上（19 点到 5 点）；
 // - 照片里没多少蓝天（阴天、满天云）就不放；系统开了「减少动态效果」一律不放；
 // - 画完点 Done，一只鸟从你的画里飞出去（这只在云前面）。
-// 测试：?fx=birds（四种鸟轮着）| flock | geese | swallows | raptor | rainbow | meteor | flyout | all —— 不用下笔，载入后就轮着放（这样的访问不计数）。
+// - 12-07 节日：平安夜、圣诞（12-24/25）天上过一架雪橇，跨年夜、元旦（12-31/1-1）放烟花；这两天头一回就是它，一次打开最多 2 回。
+// 测试：?fx=birds（四种鸟轮着）| flock | geese | swallows | raptor | rainbow | meteor | sleigh | fireworks | flyout | all —— 不用下笔，载入后就轮着放（这样的访问不计数）。
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -293,6 +294,116 @@ function meteor(info) {
   };
 }
 
+// ---------- 雪橇（12-24/25）：四头鹿拉着一架雪橇，从天上斜着往上跑过去，后面撒一路金粉；剪影和鸟一个颜色 ----------
+function deer(g, x, y, s, ph) {
+  // 一头鹿（朝右）：x、y 是身体中间，s 是身长；ph 是跑步的拍子
+  const leg = (bx, k) => {   // 前腿、后腿两两一伙，一前一后地摆
+    const a = Math.sin(ph + k) * 0.7;
+    g.beginPath(); g.moveTo(x + bx * s, y + 0.08 * s);
+    g.lineTo(x + bx * s + Math.sin(a) * 0.28 * s, y + 0.08 * s + Math.cos(a) * 0.28 * s); g.stroke();
+  };
+  g.lineWidth = Math.max(1, s * 0.07); g.lineCap = 'round';
+  leg(0.3, 0); leg(0.24, Math.PI); leg(-0.3, Math.PI); leg(-0.24, 0);
+  g.beginPath(); g.ellipse(x, y, 0.42 * s, 0.14 * s, -0.05, 0, Math.PI * 2); g.fill();              // 身子
+  g.beginPath(); g.moveTo(x + 0.3 * s, y - 0.06 * s); g.lineTo(x + 0.46 * s, y - 0.34 * s); g.lineTo(x + 0.56 * s, y - 0.3 * s); g.lineTo(x + 0.42 * s, y + 0.02 * s); g.fill();   // 脖子
+  g.beginPath(); g.ellipse(x + 0.58 * s, y - 0.34 * s, 0.13 * s, 0.07 * s, 0.35, 0, Math.PI * 2); g.fill();   // 头
+  g.lineWidth = Math.max(0.8, s * 0.04);
+  for (const dx of [0, 0.06]) {                                                                        // 鹿角
+    g.beginPath(); g.moveTo(x + (0.5 + dx) * s, y - 0.4 * s); g.lineTo(x + (0.44 + dx) * s, y - 0.6 * s); g.lineTo(x + (0.36 + dx) * s, y - 0.68 * s);
+    g.moveTo(x + (0.46 + dx) * s, y - 0.54 * s); g.lineTo(x + (0.56 + dx) * s, y - 0.66 * s); g.stroke();
+  }
+  g.beginPath(); g.moveTo(x - 0.4 * s, y - 0.06 * s); g.lineTo(x - 0.5 * s, y - 0.14 * s); g.stroke();   // 小尾巴
+}
+function sleighShape(g, x, y, s) {
+  // 雪橇（朝右）＋坐着的人：x、y 是雪橇底中间，s 是雪橇长
+  g.lineWidth = Math.max(1, s * 0.05); g.lineCap = 'round';
+  g.beginPath(); g.moveTo(x - 0.5 * s, y + 0.12 * s); g.lineTo(x + 0.42 * s, y + 0.12 * s); g.quadraticCurveTo(x + 0.62 * s, y + 0.12 * s, x + 0.56 * s, y - 0.06 * s); g.stroke();   // 滑板
+  g.beginPath(); g.moveTo(x - 0.2 * s, y + 0.12 * s); g.lineTo(x - 0.2 * s, y); g.moveTo(x + 0.25 * s, y + 0.12 * s); g.lineTo(x + 0.25 * s, y); g.stroke();
+  g.beginPath(); g.moveTo(x - 0.5 * s, y - 0.42 * s); g.quadraticCurveTo(x - 0.34 * s, y - 0.1 * s, x - 0.38 * s, y); g.lineTo(x + 0.36 * s, y);
+  g.quadraticCurveTo(x + 0.5 * s, y - 0.06 * s, x + 0.44 * s, y - 0.24 * s); g.lineTo(x - 0.12 * s, y - 0.22 * s); g.quadraticCurveTo(x - 0.3 * s, y - 0.28 * s, x - 0.5 * s, y - 0.42 * s); g.fill();   // 车身
+  g.beginPath(); g.arc(x - 0.02 * s, y - 0.36 * s, 0.17 * s, 0, Math.PI * 2); g.fill();                        // 人：圆滚滚的身子
+  g.beginPath(); g.arc(x + 0.02 * s, y - 0.58 * s, 0.09 * s, 0, Math.PI * 2); g.fill();                        // 头
+  g.beginPath(); g.moveTo(x - 0.06 * s, y - 0.64 * s); g.quadraticCurveTo(x - 0.02 * s, y - 0.86 * s, x - 0.22 * s, y - 0.78 * s); g.lineTo(x + 0.1 * s, y - 0.62 * s); g.fill();   // 帽子
+  g.beginPath(); g.ellipse(x - 0.26 * s, y - 0.34 * s, 0.14 * s, 0.17 * s, 0.3, 0, Math.PI * 2); g.fill();      // 一袋礼物
+}
+function sleigh(info) {
+  const dir = Math.random() < 0.5 ? 1 : -1, x0 = dir > 0 ? -0.35 : 1.35, x1 = dir > 0 ? 1.35 : -0.35;
+  const y0 = skyY(info) + 0.06 * info.aspect, rise = rnd(0.12, 0.2) * info.aspect;
+  const path = makePath([[x0, y0], [lerp(x0, x1, 0.35), y0 - rise * 0.2], [lerp(x0, x1, 0.7), y0 - rise * 0.6], [x1, y0 - rise]]);
+  const v = rnd(0.09, 0.115), dur = path.len / v + 1.2, sz = rnd(0.04, 0.048);
+  const dust = Array.from({ length: 70 }, (_, i) => ({ t: i * dur / 70, dx: rnd(-1, 1), dy: rnd(0.3, 1.2), r: rnd(0.5, 1.3), tw: Math.random() * 6 }));
+  return {
+    dur, masked: true,
+    draw(g, t, W) {
+      const px = Math.max(1.2, W / 600), S = sz * W;
+      const at = tt => along(path, v * tt);
+      for (const d of dust) {   // 金粉：从雪橇后面撒下来，往下飘、一闪一闪地灭
+        const age = t - d.t; if (age < 0 || age > 2.4) continue;
+        const a = at(d.t), x = a.x * W - a.dx * S * 0.6 + d.dx * age * 6 * px, y = a.y * W + d.dy * age * 10 * px + S * 0.1;
+        g.fillStyle = `rgba(255, 214, 120, ${Math.max(0, 1 - age / 2.4) * (0.6 + 0.4 * Math.sin(t * 9 + d.tw))})`;
+        g.beginPath(); g.arc(x, y, d.r * px, 0, Math.PI * 2); g.fill();
+      }
+      const a = at(t), ang = Math.atan2(a.dy, a.dx);
+      g.save(); g.translate(a.x * W, a.y * W); g.rotate(dir > 0 ? ang : ang - Math.PI); if (dir < 0) g.scale(-1, 1);
+      // 现在朝右画：雪橇在原点，四头鹿两两一排在前面
+      g.fillStyle = g.strokeStyle = `rgba(${BIRD_RGB}, 0.9)`;
+      sleighShape(g, 0, 0, S * 1.5);
+      const lead = [[1.6, 0], [2.55, -0.06], [3.5, -0.12], [4.45, -0.18]];
+      g.lineWidth = Math.max(0.7, S * 0.03);
+      g.beginPath(); g.moveTo(S * 0.75, -S * 0.15); for (const [k, dy] of lead) g.lineTo(S * (k + 0.25), S * (dy - 0.02)); g.stroke();   // 缰绳
+      lead.forEach(([k, dy], i) => deer(g, S * k, S * dy, S * 0.95, t * 9 + i * 0.8));
+      g.restore();
+    },
+  };
+}
+
+// ---------- 烟花（12-31/1-1）：天先暗下来，一朵接一朵地在蓝天那块炸开，往下垂、慢慢灭 ----------
+const FIRE = [[255, 90, 90], [255, 200, 70], [90, 210, 130], [100, 170, 255], [255, 120, 210], [255, 245, 220]];
+function fireworks(info) {
+  const dur = 9;
+  const skyAt = (x, y) => { const i = Math.min(info.gw - 1, Math.max(0, Math.floor(x * info.gw))), j = Math.min(info.gh - 1, Math.max(0, Math.floor(y * info.gh))); return info.sky[j * info.gw + i]; };
+  const spots = [];
+  for (let k = 0; k < 7; k++) {   // 每一朵试 12 个位置，挑天最多的那个
+    let best = null;
+    for (let q = 0; q < 12; q++) { const x = rnd(0.12, 0.88), y = rnd(0.1, 0.45); const sc = skyAt(x, y) - spots.reduce((m, o) => m + (Math.hypot(o.x - x, o.y - y) < 0.18 ? 0.6 : 0), 0); if (!best || sc > best.sc) best = { x, y, sc }; }
+    const col = FIRE[Math.floor(Math.random() * FIRE.length)], col2 = Math.random() < 0.4 ? FIRE[Math.floor(Math.random() * FIRE.length)] : col;
+    const n = 80 + Math.floor(Math.random() * 40), R = rnd(0.09, 0.14);
+    spots.push({ x: best.x, y: best.y, t0: 1.1 + k * rnd(0.7, 1.0), col, col2, R, ring: Math.random() < 0.3,
+      ps: Array.from({ length: n }, (_, i) => ({ a: i / n * Math.PI * 2 * 3 + rnd(-0.08, 0.08), v: Math.random() < 0.25 ? 1 : 0.3 + 0.68 * Math.sqrt(Math.random()), tw: Math.random() * 6 })) });   // 一团实的，不是一圈
+  }
+  const stars = Array.from({ length: 18 }, () => ({ x: Math.random(), y: Math.random() * 0.7, r: rnd(0.6, 1.5), p: Math.random() * 6 }));
+  return {
+    dur, masked: true,
+    draw(g, t, W, H) {
+      const dusk = smooth(0, 1, t) * smooth(0, 1.4, dur - t), px = Math.max(1.2, W / 600);
+      g.fillStyle = `rgba(14, 20, 58, ${0.5 * dusk})`; g.fillRect(0, 0, W, H);
+      for (const s of stars) { g.fillStyle = `rgba(255, 246, 220, ${dusk * (0.5 + 0.4 * Math.sin(t * 4 + s.p))})`; g.beginPath(); g.arc(s.x * W, s.y * H, s.r * px * 0.8, 0, Math.PI * 2); g.fill(); }
+      g.lineCap = 'round'; g.globalCompositeOperation = 'lighter';   // 叠在一起的地方更亮
+      for (const f of spots) {
+        const u = t - f.t0, cx = f.x * W, cy = f.y * H, up = 0.7;
+        if (u < 0) continue;
+        if (u < up) {   // 往上窜的那一道
+          const e = u / up, y = lerp(H * 1.02, cy, 1 - (1 - e) ** 2);
+          g.strokeStyle = `rgba(255, 230, 170, ${0.8 * (1 - e * 0.3)})`; g.lineWidth = 1.6 * px;
+          g.beginPath(); g.moveTo(cx, y + 18 * px); g.lineTo(cx, y); g.stroke(); continue;
+        }
+        const k = u - up, life = 2.2; if (k > life) continue;
+        const grow = 1 - (1 - Math.min(1, k / 0.9)) ** 3, fade = Math.max(0, 1 - k / life), R = f.R * W, drop = k * k * 0.05 * W;
+        if (k < 0.25) { const fl = g.createRadialGradient(cx, cy, 0, cx, cy, R * 0.6); fl.addColorStop(0, `rgba(255,250,235,${0.7 * (1 - k / 0.25)})`); fl.addColorStop(1, 'rgba(255,250,235,0)'); g.fillStyle = fl; g.beginPath(); g.arc(cx, cy, R * 0.6, 0, Math.PI * 2); g.fill(); }
+        for (const p of f.ps) {
+          const r = R * (f.ring ? 1 : p.v) * grow, x = cx + Math.cos(p.a) * r, y = cy + Math.sin(p.a) * r * 0.92 + drop;
+          const tail = R * 0.22 * (1 - grow * 0.45), c = p.v > 0.97 ? f.col2 : f.col;
+          const a = fade * (k > 1.2 ? 0.55 + 0.45 * Math.sin(t * 22 + p.tw) : 1);   // 后半段一闪一闪
+          g.strokeStyle = `rgba(${c.join(',')}, ${a * 0.55})`; g.lineWidth = 2.2 * px;
+          g.beginPath(); g.moveTo(x - Math.cos(p.a) * tail, y - Math.sin(p.a) * tail * 0.92 - drop * 0.15); g.lineTo(x, y); g.stroke();
+          g.fillStyle = `rgba(${c.join(',')}, ${a})`; g.beginPath(); g.arc(x, y, 1.4 * px, 0, Math.PI * 2); g.fill();
+        }
+      }
+      g.globalCompositeOperation = 'source-over';
+    },
+  };
+}
+
 // ---------- 画完：一只鸟从你的画里飞出去 ----------
 function bboxOf(art) {
   const s = 160 / Math.max(art.width, art.height), w = Math.max(1, Math.round(art.width * s)), h = Math.max(1, Math.round(art.height * s));
@@ -318,20 +429,20 @@ function flyout(at) {
 
 /**
  * @param {object} o
- * @param {import('./board.js').Board} o.board  画板；过客那层插在照片上面、线的下面，跟着放大平移
+ * @param {import('./board.js?v=2').Board} o.board  画板；过客那层插在照片上面、线的下面，跟着放大平移
  * @param {HTMLElement} o.figure  画框（看它在不在屏幕上）
  * @param {() => boolean} o.canRun  现在能不能来（在画画那一步、已经下过笔、是真云）
  * @param {(name: string) => void} o.count
  * @param {string|null} o.force  测试用：?fx=…
  */
-export function startFx({ board, figure, canRun, count = () => {}, force = null }) {
+export function startFx({ board, figure, canRun, count = () => {}, force = null, holiday = null }) {
   const none = { flyout() { return false; }, play() {} };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return none;
   const photo = board.photo, c = document.createElement('canvas'), off = document.createElement('canvas');
   c.className = 'layer fx'; c.setAttribute('aria-hidden', 'true');
   board.box.insertBefore(c, board.fill);
   let info = null, active = [], raf = 0, lastTouch = 0, inView = true, next = 0, total = 0;
-  const shown = { birds: 0, rainbow: 0, meteor: 0 }, counted = new Set();
+  const shown = { birds: 0, rainbow: 0, meteor: 0, sleigh: 0, fireworks: 0 }, counted = new Set();
   for (const ev of ['pointerdown', 'pointermove']) board.touch.addEventListener(ev, () => { lastTouch = performance.now(); });
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { for (const e of es) inView = e.intersectionRatio > 0.4; }, { threshold: [0, 0.4, 1] }).observe(figure);
 
@@ -369,7 +480,8 @@ export function startFx({ board, figure, canRun, count = () => {}, force = null 
   function play(kind) {
     const inf = look(); if (!inf) return false;
     const BIRDS = ['flock', 'geese', 'swallows', 'raptor'];
-    const fx = kind === 'birds' ? flock(inf) : BIRDS.includes(kind) ? flock(inf, kind) : kind === 'rainbow' ? rainbow(inf) : kind === 'meteor' ? meteor(inf) : null;
+    const fx = kind === 'birds' ? flock(inf) : BIRDS.includes(kind) ? flock(inf, kind) : kind === 'rainbow' ? rainbow(inf) : kind === 'meteor' ? meteor(inf)
+      : kind === 'sleigh' ? sleigh(inf) : kind === 'fireworks' ? fireworks(inf) : null;
     if (!fx) return false;
     const name = BIRDS.includes(kind) ? 'birds' : kind;
     shown[name]++; total++; run(fx, name); return true;
@@ -377,8 +489,10 @@ export function startFx({ board, figure, canRun, count = () => {}, force = null 
   function choose() {
     const inf = look(); if (!inf || inf.skyFrac < 0.12 || total >= 6) return null;
     const h = new Date().getHours(), night = h >= 19 || h < 5;
+    if (holiday && total === 0) return holiday;                // 节日那两天：头一回就是雪橇 / 烟花
     if (total === 0) return night ? 'meteor' : 'birds';        // 头一回：白天来群鸟，晚上来颗流星
     const opts = [['birds', 0.6]];
+    if (holiday && shown[holiday] < 2) opts.push([holiday, 0.7]);
     if (night && shown.meteor < 3) opts.push(['meteor', 0.6]);
     if (!shown.rainbow) opts.push(['rainbow', night ? 0.2 : 0.4]);
     let r = Math.random() * opts.reduce((s, o) => s + o[1], 0);
@@ -387,7 +501,7 @@ export function startFx({ board, figure, canRun, count = () => {}, force = null 
   }
 
   if (force) {   // 测试：载入后就轮着放，一个放完歇 2 秒再来下一个
-    const list = force === 'all' ? ['flock', 'meteor', 'geese', 'rainbow', 'swallows', 'raptor', 'flyout'] : force === 'birds' ? ['flock', 'geese', 'swallows', 'raptor'] : [force];
+    const list = force === 'all' ? ['flock', 'meteor', 'geese', 'rainbow', 'sleigh', 'swallows', 'fireworks', 'raptor', 'flyout'] : force === 'birds' ? ['flock', 'geese', 'swallows', 'raptor'] : [force];
     let i = 0;
     const go = () => {
       if (document.hidden || active.length) return setTimeout(go, 800);

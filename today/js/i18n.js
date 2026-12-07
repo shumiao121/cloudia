@@ -77,6 +77,7 @@ const ZH = {
   'Calligraphy': '书法笔', 'Airbrush': '喷枪', 'Neon': '霓虹', 'Rainbow': '彩虹', 'Dashed': '虚线', 'Eraser': '橡皮',
   'Sparkle': '星光', 'Hearts': '爱心', 'Bubbles': '泡泡', 'Confetti': '彩纸屑', 'Paw prints': '爪印', 'Fur': '绒毛',
   'Watercolor': '水彩', 'Chalk': '粉笔',
+  'Lights': '彩灯', 'Holiday': '节日', 'Santa hat': '圣诞帽', 'Bauble': '彩球', 'Stocking': '圣诞袜', 'Candy cane': '拐杖糖', 'Holly': '冬青', 'Bell': '铃铛',
   // 贴纸
   'Faces': '表情', 'Feelings': '心情', 'Weather': '天气', 'Wings & tails': '翅膀和尾巴', 'Little things': '小东西', 'Space': '太空', 'Fun': '好玩的',
   'Two eyes': '一双眼睛', 'Big eye': '大眼睛', 'Sleepy eyes': '困困眼', 'Wink': '眨眼', 'Smile': '微笑', 'Big grin': '咧嘴笑',
