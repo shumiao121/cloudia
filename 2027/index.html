@@ -155,6 +155,31 @@ section.band { padding-block: 72px; }
 footer { border-top: 1px solid var(--hair); padding-block: 22px calc(22px + env(safe-area-inset-bottom, 0px)); font-size: 13px; color: var(--ink-soft); }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between; }
 
+
+/* 节日（12-08）：金线树一天亮一颗、彩灯笔、雪橇烟花、风铃版铃儿响叮当、云谣里的节日曲子。树和 today/ 同一棵（today/js/season.js） */
+.holiday { background: linear-gradient(180deg, var(--night) 0%, var(--night-2) 100%); color: var(--on-night); }
+.holiday .eyebrow { color: var(--amber); }
+.holiday .intro { color: var(--on-night-soft); }
+.holiday-grid { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 56px; align-items: center; }
+.tree-box { text-align: center; }
+.tree-box .xmas-svg { width: 100%; max-width: 280px; height: auto; display: block; margin: 0 auto; overflow: visible; }
+.tree-box .count { margin-top: 14px; color: var(--on-night-soft); font-size: 15px; }
+.tree-box .count b { color: var(--on-night); font-family: Fraunces, Georgia, serif; font-weight: 500; font-size: 22px; }
+.xmas-on { animation: xmasTwinkle 3s ease-in-out infinite; }
+.xmas-new { animation: xmasNew 1.6s ease-out 1.2s 2 both, xmasTwinkle 3s ease-in-out 4.4s infinite; transform-box: fill-box; transform-origin: center; }
+.xmas-star { animation: xmasTwinkle 4s ease-in-out infinite; }
+@keyframes xmasTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: .62; } }
+@keyframes xmasNew { 0% { transform: scale(1); } 30% { transform: scale(2.1); } 100% { transform: scale(1); } }
+.perks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.perk { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; padding: 18px 20px; min-width: 0; }
+.perk h3 { margin: 0 0 6px; font-size: 18px; color: var(--on-night); }
+.perk p { margin: 0; color: var(--on-night-soft); font-size: 15px; }
+.perk .tag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--amber); color: #2a1a05; font-size: 12px; font-weight: 600; vertical-align: 2px; }
+.listen { margin-top: 10px; background: transparent; color: var(--amber); border: 1.5px solid var(--amber); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+.listen:focus-visible { outline: 3px solid #ffd27a; outline-offset: 3px; }
+@media (max-width: 860px) { .holiday-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; } .tree-box .xmas-svg { max-width: 190px; } .perks { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .xmas-on, .xmas-new, .xmas-star { animation: none; } }
+
 @media (max-width: 860px) {
   .hero-grid, .song-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
   .hero-grid { margin-top: 28px; }
@@ -226,6 +251,26 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: s
         <figure><img src="img/card-forecast.webp" data-zh-src="img/card-forecast-zh.webp" alt="" loading="lazy" width="800" height="1000"><figcaption><b data-zh="天气预报">Forecast</b><span data-zh="明天：100% 会是新的一年">Tomorrow: 100% chance of a new year</span></figcaption></figure>
         <figure><img src="img/card-museum.webp" data-zh-src="img/card-museum-zh.webp" alt="" loading="lazy" width="800" height="1000"><figcaption><b data-zh="美术馆展签">Museum label</b><span data-zh="把你的云挂进展厅">Hang your cloud in a gallery</span></figcaption></figure>
         <figure><img src="img/card-booth.webp" data-zh-src="img/card-booth-zh.webp" alt="" loading="lazy" width="800" height="1200"><figcaption><b data-zh="四格照">Photo booth</b><span data-zh="一格一格亮出来">Four frames, one at a time</span></figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band holiday" id="holiday">
+    <div class="wrap holiday-grid">
+      <div class="tree-box">
+        <div id="treeHost"></div>
+        <p class="count" id="treeCount"></p>
+      </div>
+      <div>
+        <p class="eyebrow" data-zh="到 1 月 6 日">Until January 6</p>
+        <h2 data-zh="一棵树，一天亮一颗灯">A tree that lights one bulb a day</h2>
+        <p class="intro" data-zh="打开 app，一棵金线描的树从卡片后面长出来。每天多亮一颗，平安夜点上星星，元旦 32 颗全亮。">Open the app and a gold-line tree grows behind the cards. One more light every day, the star on Christmas Eve, all 32 on New Year’s Day.</p>
+        <div class="perks">
+          <div class="perk"><h3><span data-zh="彩灯笔">Lights brush</span><span class="tag" data-zh="免费">Free</span></h3><p data-zh="画一条线，灯泡就一颗颗挂下来，五种颜色轮着亮。到 1 月 6 日免费。">Draw a line and bulbs hang from it, five colors in turn. Free until January 6.</p></div>
+          <div class="perk"><h3 data-zh="雪橇和烟花">A sleigh, then fireworks</h3><p data-zh="12 月 24、25 日画画时，一架雪橇从云后面飞过；12 月 31 日和元旦放烟花。">On December 24 and 25 a sleigh crosses the sky behind your cloud; on New Year’s Eve and Day, fireworks.</p></div>
+          <div class="perk"><h3 data-zh="风铃版《铃儿响叮当》">Jingle Bells on wind chimes</h3><p data-zh="颤音琴、钟琴、手铃和雪橇铃，和 app 里别的曲子同一个调。">Vibraphone, glockenspiel, hand chimes and sleigh bells, in the same key as the rest of the app’s music.</p><button type="button" class="listen" id="listen" data-zh="▶ 听 30 秒">▶ Listen, 30 s</button><audio id="jingle" src="jingle-30s.mp3" preload="none"></audio></div>
+          <div class="perk"><h3 data-zh="云谣里的节日曲子">Carols in Cloudsong</h3><p data-zh="在小游戏《云谣》里，你下的雨落到哪里，那里就唱一首：园林是《平安夜》，都市是《铃儿响叮当》，小院是《友谊地久天长》。">In the Cloudsong mini game, every place sings its own carol under your rain: Silent Night in the garden, Jingle Bells in the city, Auld Lang Syne in the courtyard.</p></div>
+        </div>
       </div>
     </div>
   </section>
@@ -483,6 +528,28 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: s
 
   applyLang();
 })();
+</script>
+<script type="module">
+  // 节日那一段：和 today/ 同一棵树；日子照页面的 ?d=（测试用）
+  import { seasonOf, treeSVG } from '../today/js/season.js';
+  const q = new URLSearchParams(location.search), m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(q.get('d') || '');
+  const now = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date();
+  const s = seasonOf(new Date(now.getFullYear(), now.getMonth(), now.getDate()));
+  const sec = document.getElementById('holiday');
+  if (!s) sec.hidden = true;
+  else {
+    document.getElementById('treeHost').appendChild(treeSVG(s));
+    const zh = document.documentElement.lang.startsWith('zh'), c = document.getElementById('treeCount');
+    const line = () => (document.documentElement.lang.startsWith('zh')
+      ? (s.d >= 32 ? '32 颗全亮了 · 新年快乐' : `今天亮到第 <b>${s.lit}</b> 颗 · 共 32 颗`)
+      : (s.d >= 32 ? 'All 32 lights on · Happy New Year' : `Light <b>${s.lit}</b> of 32 is on today`));
+    c.innerHTML = line();
+    new MutationObserver(() => { c.innerHTML = line(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  }
+  const a = document.getElementById('jingle'), b = document.getElementById('listen');
+  b.addEventListener('click', () => { if (a.paused) { a.currentTime = 0; a.play(); } else a.pause(); });
+  const label = () => { const zh = document.documentElement.lang.startsWith('zh'); b.textContent = a.paused ? (zh ? '▶ 听 30 秒' : '▶ Listen, 30 s') : (zh ? '❚❚ 停' : '❚❚ Stop'); };
+  a.addEventListener('play', label); a.addEventListener('pause', label); a.addEventListener('ended', label);
 </script>
 </body>
 </html>
