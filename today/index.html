@@ -18,13 +18,14 @@
   不上传任何东西、不放 cookie；画只在这台设备上（Safari 七天不开会清掉）。素材：tools/web/build_today.py。
   ?i=<图的编号> 打开某一张，?d=2026-11-20 换日期（测试用）。
 -->
-<link rel="stylesheet" href="css/today.css?v=46">
+<link rel="stylesheet" href="css/today.css?v=47">
 </head>
 <body>
 <!-- 11-20 首屏：打开网页先进到云世界（天空之镜），一朵真云飘进来、描出一条鲸鱼、鼓成云、转一圈，循环。
      不挡操作：按钮和往下滚都直接到画板；没有 WebGL 就只剩这张渐变底和字 -->
 <section class="hero" id="hero" aria-label="A real cloud drifts into a mirror sky and a whale is traced on it; around it hang clouds others have painted">
   <canvas aria-hidden="true"></canvas>
+  <a class="hero-more" href="#play">▶ More to play</a>
   <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="zh" lang="zh-Hans">中文</button></div>
   <div class="hero-text">
     <p class="hero-brand">Cloudia</p>
@@ -189,6 +190,32 @@
     </div>
   </section>
 
+  <!-- 12-11 他要「让用户知道 app 上还有其他玩法」：两条短片去字幕、裁 4:5 的循环版（tools/promo/build_web_clips.py）。
+       滚到附近才下，看得见才放，默认静音；点一下从头带声音放。字写在网页上，中英都换 -->
+  <section class="play" id="play">
+    <h2>There’s more to play in the app</h2>
+    <p class="sub">Two games from the Playground in Cloudia. Better with sound.</p>
+    <div class="playgrid">
+      <article class="playcard">
+        <div class="playvid" data-clip="babies">
+          <video muted loop playsinline preload="none" width="720" height="900" aria-label="A cloud is shaped by hand into Santa: a red hat, a snowy beard, then it opens its eyes"></video>
+          <button type="button" class="playsnd" aria-pressed="false">♪ Play with sound</button>
+        </div>
+        <h3>Cloud Babies</h3>
+        <p>Shape a cloud, drop on fire, thunder, ice or fluff, then wake it up. This one turned out to be Santa.</p>
+      </article>
+      <article class="playcard">
+        <div class="playvid" data-clip="cloudsong">
+          <video muted loop playsinline preload="none" width="720" height="900" aria-label="A cloud drifts over a city at night; each raindrop lights something up and plays a note. Then a forest, a garden, a desert, a courtyard and a palace"></video>
+          <button type="button" class="playsnd" aria-pressed="false">♪ Play with sound</button>
+        </div>
+        <h3>Cloudsong</h3>
+        <p>You’re the cloud. Every drop plays a note on whatever it lands on, in six different places.</p>
+      </article>
+    </div>
+    <a class="btn store" id="storePlay" href="https://apps.apple.com/app/apple-store/id6818406818?pt=129298723&amp;ct=web-play&amp;mt=8">Get Cloudia — free on iPhone &amp; iPad</a>
+  </section>
+
   <section class="rooms" id="rooms">
     <h2>More to see</h2>
     <div class="seg" role="tablist" id="roomTabs"></div>
@@ -239,6 +266,6 @@
 })();
 </script>
 <script src="words.js?v=2"></script>
-<script type="module" src="js/app.js?v=49"></script>
+<script type="module" src="js/app.js?v=50"></script>
 </body>
 </html>

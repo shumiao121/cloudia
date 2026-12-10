@@ -4,10 +4,10 @@ import { Board, PENS, FUN_PENS, PEN_NAMES, SHAPES, COLORS, sizeToWidth, drawStro
 import { STICKERS, PACKS, FONTS, icon, textRatio } from './stickers.js?v=2';
 import { stepInside } from './inside.js';
 import { enterWorld } from './world.js';
-import { enterSky } from './sky.js?v=46';
+import { enterSky } from './sky.js?v=47';
 import { startFx } from './fx.js?v=3';
 import { seasonOf, northern, mountTree, startSnow } from './season.js?v=1';
-import { zh, T, W, toEn, WORDS_ZH, startI18n } from './i18n.js?v=2';
+import { zh, T, W, toEn, WORDS_ZH, startI18n } from './i18n.js?v=3';
 startI18n();   // 11-21 中英两版：默认英文，首屏右上角切换   // sky.js 常改，带版本号免得浏览器用旧的
 
 const $ = id => document.getElementById(id);
@@ -93,11 +93,12 @@ const android = /Android/.test(navigator.userAgent);
 if (meta.kind === 'oldsky') { $('ask').textContent = 'What do you see in this sky?'; document.title = 'What do you see in this sky? · Cloudia'; }
 if (paperMode) { $('ask').textContent = 'Draw anything — then put it on a real sky.'; document.title = 'Blank page · Cloudia'; }
 $('how').textContent = paperMode ? 'Start on paper. When you’re done, your drawing can move onto a cloud.' : touchy ? 'Trace it with your finger — then give it some eyes.' : 'Trace it with your mouse or trackpad. Hold space to move around, ⌘/Ctrl + scroll to zoom.';
-if (android) { const s = $('store'); s.removeAttribute('href'); s.textContent = 'Cloudia is on iPhone & iPad'; s.style.opacity = .6; }
+if (android) for (const s of [$('store'), $('storePlay')]) { s.removeAttribute('href'); s.textContent = 'Cloudia is on iPhone & iPad'; s.style.opacity = .6; }
 if (ios) $('notIOS').hidden = true;
 $('store').addEventListener('click', () => count('store'));
-// 带了渠道标记：两个商店链接的 ct 换成 web-<渠道>-…
-for (const [eid, f] of [['store', 'v2'], ['appNoteLink', 'note']]) { const a = $(eid); if (a && a.href && SRC) a.href = a.href.replace(/ct=[^&]+/, 'ct=' + ctOf(f)); }
+$('storePlay').addEventListener('click', () => count('store-play'));
+// 带了渠道标记：几个商店链接的 ct 换成 web-<渠道>-…
+for (const [eid, f] of [['store', 'v2'], ['appNoteLink', 'note'], ['storePlay', 'play']]) { const a = $(eid); if (a && a.href && SRC) a.href = a.href.replace(/ct=[^&]+/, 'ct=' + ctOf(f)); }
 for (const w of window.WORDS) { const o = document.createElement('option'); o.value = zh ? WORDS_ZH[w] || w : w; $('words').appendChild(o); }
 
 // ---------- 画板 ----------
@@ -665,6 +666,37 @@ async function startHero() {
   } catch (_) {}
 }
 if (document.readyState === 'complete') setTimeout(startHero, 200); else addEventListener('load', () => setTimeout(startHero, 200), { once: true });
+// ---------- app 里还有别的玩法（12-11）：两段短片 ----------
+// 离得近了才挂地址（一段 2.5MB），看得见一半才放，滚走就停；「减少动态效果」或省流量时不自己放，点一下才放。
+// 声音默认关；点开从头放（云谣的声音就是雨落下来的音），开一段就关另一段
+{
+  const boxes = [...document.querySelectorAll('.playvid')], still = matchMedia('(prefers-reduced-motion: reduce)').matches || !!navigator.connection?.saveData;
+  const hook = b => { const v = b.querySelector('video'); if (!v.src) { v.poster = `play/${b.dataset.clip}.webp?v=1`; v.src = `play/${b.dataset.clip}.mp4?v=1`; } return v; };
+  const label = b => { const v = b.querySelector('video'), s = b.querySelector('.playsnd'), on = !v.muted && !v.paused; s.textContent = on ? 'Mute' : v.paused && still ? '▶ Play' : '♪ Play with sound'; s.setAttribute('aria-pressed', on); };
+  const go = v => v.play()?.catch(() => {});
+  for (const b of boxes) {
+    const v = b.querySelector('video'), name = b.dataset.clip;
+    const tap = () => {
+      hook(b);
+      if (!v.muted && !v.paused) { v.muted = true; if (still) v.pause(); }
+      else { for (const o of boxes) if (o !== b) o.querySelector('video').muted = true; v.muted = false; v.currentTime = 0; go(v); count('play-sound-' + name); }
+      boxes.forEach(label);
+    };
+    b.onclick = tap;   // 键在框里，点哪儿都算
+    for (const e of ['play', 'pause']) v.addEventListener(e, () => label(b));
+    label(b);
+  }
+  if ('IntersectionObserver' in window) {
+    const near = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { hook(e.target); near.unobserve(e.target); } }, { rootMargin: '500px 0px' });
+    const seen = new Set(), view = new IntersectionObserver(es => { for (const e of es) {
+      const v = e.target.querySelector('video');
+      if (e.intersectionRatio >= .5) { hook(e.target); if (!still) go(v); if (!seen.has(e.target)) { seen.add(e.target); count('play-view-' + e.target.dataset.clip); } }
+      else if (!v.paused) { v.pause(); v.muted = true; }
+    } }, { threshold: [0, .5] });
+    for (const b of boxes) { near.observe(b); view.observe(b); }
+  } else boxes.forEach(hook);
+  document.querySelector('.hero-more')?.addEventListener('click', () => count('hero-more'));
+}
 // 首屏按钮：回到画板（11-20 他说「之前画过的，没看到画画的页面」——读档后停在揭晓那一步、画笔收起来了）。
 // 已经画过：画留着、画笔亮出来，接着画或者 Start over
 document.querySelector('.hero-go')?.addEventListener('click', e => {
