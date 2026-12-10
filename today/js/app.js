@@ -671,7 +671,7 @@ if (document.readyState === 'complete') setTimeout(startHero, 200); else addEven
 // 声音默认关；点开从头放（云谣的声音就是雨落下来的音），开一段就关另一段
 {
   const boxes = [...document.querySelectorAll('.playvid')], still = matchMedia('(prefers-reduced-motion: reduce)').matches || !!navigator.connection?.saveData;
-  const hook = b => { const v = b.querySelector('video'); if (!v.src) { v.poster = `play/${b.dataset.clip}.webp?v=1`; v.src = `play/${b.dataset.clip}.mp4?v=1`; } return v; };
+  const hook = b => { const v = b.querySelector('video'); if (!v.src) { v.poster = `play/${b.dataset.clip}.webp?v=1`; v.src = `play/${b.dataset.clip}.mp4?v=2`; } return v; };
   const label = b => { const v = b.querySelector('video'), s = b.querySelector('.playsnd'), on = !v.muted && !v.paused; s.textContent = on ? 'Mute' : v.paused && still ? '▶ Play' : '♪ Play with sound'; s.setAttribute('aria-pressed', on); };
   const go = v => v.play()?.catch(() => {});
   for (const b of boxes) {
