@@ -121,6 +121,8 @@ const ZH = {
   '▶ More to play': '▶ 更多玩法',
   'There’s more to play in the app': 'app 里还有别的玩法',
   'Two games from the Playground in Cloudia. Better with sound.': '云想「云游」里的两个小游戏，开着声音更好玩。',
+  'A cloud gets two ears and wakes up as a bunny; fire and thunder turn it into a firework kitty, then an octopus, a lava bear, an aurora bunny and more': '一团云捏出两只耳朵，醒来是只兔子；放上火和雷变成烟花小猫，接着是章鱼、熔岩熊、极光兔……',
+  'Shape a cloud, drop on fire, thunder, ice or fluff, then wake it up. Every pair of ingredients does something different.': '捏一团云，放上火、雷、冰、绒，再叫醒它。每两种料放在一起，都会起不一样的变化。',
   'Cloud Babies': '云宝宝', 'Cloudsong': '云谣',
   'Shape a cloud, drop on fire, thunder, ice or fluff, then wake it up. This one turned out to be Santa.': '捏一团云，放上火、雷、冰、绒，再叫醒它。这一只捏成了圣诞老人。',
   'You’re the cloud. Every drop plays a note on whatever it lands on, in six different places.': '你就是那朵云。一滴雨落在什么上，什么就唱一个音。能去六个地方下雨。',

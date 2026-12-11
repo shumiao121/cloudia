@@ -670,6 +670,13 @@ if (document.readyState === 'complete') setTimeout(startHero, 200); else addEven
 // 离得近了才挂地址（一段 2.5MB），看得见一半才放，滚走就停；「减少动态效果」或省流量时不自己放，点一下才放。
 // 声音默认关；点开从头放（云谣的声音就是雨落下来的音），开一段就关另一段
 {
+  // 节日（12-1 到 1-6，和首屏金线树同一段）放捏圣诞老人；平常放捏兔耳朵、几种料起反应那段（12-11 他定 1-7 起换）
+  const evergreen = $('playBabies');
+  if (!SEASON && evergreen) {
+    evergreen.dataset.clip = 'ears';
+    evergreen.querySelector('video').setAttribute('aria-label', 'A cloud gets two ears and wakes up as a bunny; fire and thunder turn it into a firework kitty, then an octopus, a lava bear, an aurora bunny and more');
+    evergreen.closest('.playcard').querySelector('p').textContent = 'Shape a cloud, drop on fire, thunder, ice or fluff, then wake it up. Every pair of ingredients does something different.';
+  }
   const boxes = [...document.querySelectorAll('.playvid')], still = matchMedia('(prefers-reduced-motion: reduce)').matches || !!navigator.connection?.saveData;
   const hook = b => { const v = b.querySelector('video'); if (!v.src) { v.poster = `play/${b.dataset.clip}.webp?v=1`; v.src = `play/${b.dataset.clip}.mp4?v=2`; } return v; };
   const label = b => { const v = b.querySelector('video'), s = b.querySelector('.playsnd'), on = !v.muted && !v.paused; s.textContent = on ? 'Mute' : v.paused && still ? '▶ Play' : '♪ Play with sound'; s.setAttribute('aria-pressed', on); };
