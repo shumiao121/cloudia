@@ -4,7 +4,7 @@
 // 整段画在一块 720×1280 的画布上，同时录成小视频（9:16，十三四秒），可以分享到 Threads / Reels。
 // 网页上只做「动」，不做「亮」：发光、月光留给 app，结尾一句「In the app, it lights up.」。
 import { T } from './i18n.js?v=4';
-import { commitOp } from './board.js?v=2';
+import { commitOp } from './board.js?v=3';
 
 const FW = 720, FH = 1280, CY = 0.46;
 const D_SKY = 5, D_CLOUD = 2.4, D_DRAW = 2.0;            // 离镜头的远近：天最远，云其次，画在云前面一点

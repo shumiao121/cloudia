@@ -23,6 +23,7 @@ const PEN = {
   confetti: { k: 3.8, alpha: 1, full: true }, paws: { k: 3.2, alpha: 1, full: true }, fur: { k: 2.6, alpha: 1, full: true },
   watercolor: { k: 3.2, alpha: 0.6, full: true }, chalk: { k: 2.2, alpha: 0.88 },
   lights: { k: 2.6, alpha: 1, full: true },   // 12-07 彩灯：节日（12-1 到 1-6）才摆在「好玩的笔」第一个，存下的画任何时候都照样重画
+  area: { k: 1, alpha: 1 },   // 12-14 app 寄来的信：一块按边填好的颜色（r 是几圈边，奇偶填，圈里的圈是洞）。网页自己不画这种
 };
 const STAMP = new Set(['sparkle', 'hearts', 'bubbles', 'confetti', 'paws', 'fur']);
 /** 粗细滑杆 1…100 → 线宽（照片宽的比例） */
@@ -264,6 +265,12 @@ function scratchFor(t) {
 export function commitOp(ink, fill, s) {
   const W = ink.width, H = ink.height;
   if (s.t === 'fill') return floodFill(ink, fill, s);
+  if (s.t === 'area') {   // 填色层（线下面），和网页的填色一样
+    const c = fill || ink, g = c.getContext('2d');
+    g.save(); g.globalAlpha = alphaOf(s); g.fillStyle = s.c; g.beginPath();
+    for (const r of s.r || []) { if (!r || r.length < 3) continue; g.moveTo(r[0][0] * W, r[0][1] * H); for (let i = 1; i < r.length; i++) g.lineTo(r[i][0] * W, r[i][1] * H); g.closePath(); }
+    g.fill('evenodd'); g.restore(); return true;
+  }
   if (s.t === 'eraser') {
     for (const c of [ink, fill]) { if (!c) continue; const g = c.getContext('2d'); g.save(); g.globalCompositeOperation = 'destination-out'; drawStroke(g, s, W, H); g.restore(); }
     return true;

@@ -2,6 +2,7 @@
 // 不上传、不存：画压缩以后放在链接 # 后面（浏览器不会把 # 后面发给服务器），这页照旧「不存你的画」。
 // 链接：/today/?c=<云的编号>&s=letter#L=<数据>。数据 = { v, c, a: 寄信人 { s: 看见什么, d: 画 }, b?: 回信人 }
 // 只有 a：收信，先猜；a 和 b 都有：回信，直接并排揭晓。
+// 12-14 app 也寄（CloudSketch/Support/LetterLink.swift，同一个格式）：app 的笔换成网页的笔，填色是 t:'area'、r: 几圈边
 
 const XY = 2000, WS = 1e5;   // 坐标存到 1/2000（1600 宽的图上不到一个像素），线宽存到 1e-5
 
@@ -50,7 +51,7 @@ const r4 = v => typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v;
 export function packDrawing(d) {
   const strokes = (d.strokes || []).map(s => {
     const o = {};
-    for (const [k, v] of Object.entries(s)) o[k] = k === 'p' ? packPts(simplify(v, 0.0006)) : r4(v);
+    for (const [k, v] of Object.entries(s)) o[k] = k === 'p' ? packPts(simplify(v, 0.0006)) : k === 'r' ? v.map(r => packPts(simplify(r, 0.0006))) : r4(v);
     return o;
   });
   const stickers = (d.stickers || []).filter(s => s.k !== 'img').map(s => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, r4(v)])));
@@ -58,7 +59,12 @@ export function packDrawing(d) {
 }
 export function unpackDrawing(d) {
   return {
-    strokes: (d?.strokes || []).map(s => (Array.isArray(s.p) && typeof s.p[0] === 'number' ? { ...s, p: unpackPts(s.p) } : s)),
+    strokes: (d?.strokes || []).map(s => {
+      const o = Array.isArray(s.p) && typeof s.p[0] === 'number' ? { ...s, p: unpackPts(s.p) } : { ...s };
+      // app 寄来的填色（12-14）：几圈边，每圈和 p 一样压过
+      if (Array.isArray(s.r)) o.r = s.r.map(r => (Array.isArray(r) && typeof r[0] === 'number' ? unpackPts(r) : r));
+      return o;
+    }),
     stickers: (d?.stickers || []).filter(s => s && s.k !== 'img'),
   };
 }

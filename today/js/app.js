@@ -1,14 +1,14 @@
 // 网页「今天这朵」的页面逻辑（11-17 第二版，11-18 第三版「工作台」）：
 // 挑图 → 画（12 支笔 / 形状 / 填色 / 对称 / 贴纸 / 文字）→ 起名 → 揭晓「我们看见的」→ 两张图分享 → 屋子里换一张。
-import { Board, PENS, FUN_PENS, PEN_NAMES, SHAPES, COLORS, sizeToWidth, drawStroke } from './board.js?v=2';
+import { Board, PENS, FUN_PENS, PEN_NAMES, SHAPES, COLORS, sizeToWidth, drawStroke } from './board.js?v=3';
 import { STICKERS, PACKS, FONTS, icon, textRatio } from './stickers.js?v=2';
-import { stepInside } from './inside.js';
+import { stepInside } from './inside.js?v=2';
 import { enterWorld } from './world.js';
-import { enterSky } from './sky.js?v=48';
+import { enterSky } from './sky.js?v=49';
 import { startFx } from './fx.js?v=3';
 import { seasonOf, northern, mountTree, startSnow } from './season.js?v=1';
 import { zh, T, W, toEn, WORDS_ZH, startI18n } from './i18n.js?v=4';
-import { seal, open as openLetter, codeIn, packDrawing } from './letter.js?v=2';
+import { seal, open as openLetter, codeIn, packDrawing } from './letter.js?v=3';
 startI18n();   // 11-21 中英两版：默认英文，首屏右上角切换   // sky.js 常改，带版本号免得浏览器用旧的
 
 const $ = id => document.getElementById(id);

@@ -6,7 +6,7 @@
 // 开场这一段（约 21 秒）录成小视频。
 // 只用浏览器自带的 WebGL，不引库、不从别的网站加载。只动不亮（发光留给 app）。
 import { T } from './i18n.js?v=4';
-import { commitOp, drawStroke } from './board.js?v=2';
+import { commitOp, drawStroke } from './board.js?v=3';
 import { perspective, lookAt, mul, compile, bboxOf, pickMime, overlay } from './world.js';
 import { makePuffBaker } from './puff.js?v=34';   // 11-19 他说贴纹理的云突兀：改成 app「捏一朵」那套 3D 云泡
 
