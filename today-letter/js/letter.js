@@ -12,10 +12,11 @@ function simplify(p, eps) {
   const stack = [[0, p.length - 1]];
   while (stack.length) {
     const [a, b] = stack.pop(); let far = -1, dmax = eps;
-    const [ax, ay] = p[a], [bx, by] = p[b], dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1e-9;
+    const [ax, ay] = p[a], [bx, by] = p[b], dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy);
     for (let i = a + 1; i < b; i++) {
       // 带粗细的笔（毛笔、墨水笔按压力变粗细）：粗细变化大的点也留着
-      const d = Math.abs(dy * p[i][0] - dx * p[i][1] + bx * ay - by * ax) / L
+      // 首尾重合（画了个圈，比如眼睛）就量到起点的距离，不然整圈都算「在线上」被删光
+      const d = (L < 1e-6 ? Math.hypot(p[i][0] - ax, p[i][1] - ay) : Math.abs(dy * p[i][0] - dx * p[i][1] + bx * ay - by * ax) / L)
         + (p[i].length > 2 && p[a].length > 2 ? Math.abs(p[i][2] - (p[a][2] + p[b][2]) / 2) * 0.5 : 0);
       if (d > dmax) { dmax = d; far = i; }
     }

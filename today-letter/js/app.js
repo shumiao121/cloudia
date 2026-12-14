@@ -8,7 +8,7 @@ import { enterSky } from '/today/js/sky.js?v=47';
 import { startFx } from '/today/js/fx.js?v=3';
 import { seasonOf, northern, mountTree, startSnow } from '/today/js/season.js?v=1';
 import { zh, T, W, toEn, WORDS_ZH, startI18n } from './i18n.js?v=4';
-import { seal, open as openLetter, codeIn, packDrawing } from './letter.js?v=1';
+import { seal, open as openLetter, codeIn, packDrawing } from './letter.js?v=2';
 startI18n();   // 11-21 中英两版：默认英文，首屏右上角切换   // sky.js 常改，带版本号免得浏览器用旧的
 
 const $ = id => document.getElementById(id);
