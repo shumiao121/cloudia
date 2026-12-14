@@ -3,7 +3,7 @@
 // 停一下，冲进雾里，一片白；出来就在云里面了——只剩你的画在雾里漂，雾从身边飘过。
 // 整段画在一块 720×1280 的画布上，同时录成小视频（9:16，十三四秒），可以分享到 Threads / Reels。
 // 网页上只做「动」，不做「亮」：发光、月光留给 app，结尾一句「In the app, it lights up.」。
-import { T } from './i18n.js?v=3';
+import { T } from './i18n.js?v=4';
 import { commitOp } from './board.js?v=2';
 
 const FW = 720, FH = 1280, CY = 0.46;

@@ -157,6 +157,28 @@ const ZH = {
   'A real cloud. Guess first →': '一朵真的云。先猜猜看 →',
   'A sky from an old painting. Guess first →': '老画里的一片天。先猜猜看 →',
   'A real cloud · Cloudia': '一朵真的云 · 云想',
+  // 云来信（12-13）
+  '✉ A friend sent you this cloud': '✉ 朋友寄给你一朵云',
+  '✉ Your friend wrote back': '✉ 朋友回信了',
+  'Draw what you see first — then see what your friend saw.': '先画出你看见的——再看朋友看见了什么。',
+  'Send this cloud to a friend': '把这朵云寄给朋友',
+  'Send this cloud to someone else': '再寄给别的朋友',
+  'They draw what they see first — then find out what you saw.': '朋友先画自己看见的，画完才揭晓你的。',
+  '✉ Send to a friend': '✉ 寄给朋友',
+  'Nothing is uploaded. Your drawing travels inside the link.': '不上传任何东西，你的画就装在链接里。',
+  'What you each saw': '你们各自看见的',
+  'Your friend answered': '朋友的回答',
+  'You': '你', 'Your friend': '朋友',
+  'Didn’t say.': '没说是什么。',
+  '↩ Send yours back': '↩ 把你的寄回去',
+  'Send them another cloud ↓': '再寄一朵给朋友 ↓',
+  'Draw on this cloud too': '你也可以在这朵云上再画一张',
+  'Link copied — paste it to a friend.': '链接已复制，粘贴给朋友就行。',
+  'Copy this link and send it to a friend:': '复制这条链接发给朋友：',
+  'I saw something in this cloud. What do you see? Draw yours first, then see mine.': '我在这朵云里看见了一个东西。你看见什么？先画你的，再看我的。',
+  'I saw something in this sky. What do you see? Draw yours first, then see mine.': '我在这片天里看见了一个东西。你看见什么？先画你的，再看我的。',
+  'I drew mine — here’s what I saw in your cloud.': '我画好了——看看我在你那朵云里看见了什么。',
+  'This letter couldn’t be opened — but you can still draw on the cloud.': '这封信打不开——不过你还是可以在这朵云上画。',
 };
 
 // 「我们看见的」和输入框的提示词

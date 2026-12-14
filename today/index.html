@@ -18,7 +18,7 @@
   不上传任何东西、不放 cookie；画只在这台设备上（Safari 七天不开会清掉）。素材：tools/web/build_today.py。
   ?i=<图的编号> 打开某一张，?d=2026-11-20 换日期（测试用）。
 -->
-<link rel="stylesheet" href="css/today.css?v=47">
+<link rel="stylesheet" href="css/today.css?v=48">
 </head>
 <body>
 <!-- 11-20 首屏：打开网页先进到云世界（天空之镜），一朵真云飘进来、描出一条鲸鱼、鼓成云、转一圈，循环。
@@ -43,6 +43,7 @@
 <main>
   <div class="top"><span class="brand">Cloudia</span><span id="date"></span></div>
 
+  <p class="letter-note" id="letterNote" hidden>✉ A friend sent you this cloud</p>
   <h1 id="ask">What do you see in this cloud?</h1>
   <p class="sub" id="how">Trace it with your finger.</p>
 
@@ -140,8 +141,23 @@
   </section>
 
   <section id="reveal" hidden class="fade">
+    <!-- 12-13 云来信：收信的人画完，和寄信人的画并排揭晓；寄信人打开回信，这一块挪到最上面 -->
+    <div class="both" id="both" hidden>
+      <h2 class="h3" id="bothTitle">What you each saw</h2>
+      <div class="both-grid">
+        <figure><div class="both-pic"><canvas id="bothL"></canvas></div><figcaption id="bothLCap"></figcaption></figure>
+        <figure><div class="both-pic"><canvas id="bothR"></canvas></div><figcaption id="bothRCap"></figcaption></figure>
+      </div>
+      <div class="bar" id="bothBar"></div>
+    </div>
     <p class="you" id="you"></p>
     <div class="links"><button class="link" id="drawMore">Keep drawing</button></div>
+    <div class="letter-send" id="letterSend">
+      <h2 class="h3" id="letterSendTitle">Send this cloud to a friend</h2>
+      <p class="small">They draw what they see first — then find out what you saw.</p>
+      <div class="bar"><button class="primary" id="sendLetter">✉ Send to a friend</button></div>
+      <p class="small fine">Nothing is uploaded. Your drawing travels inside the link.</p>
+    </div>
     <div class="step" id="stepWrap" hidden>
       <button class="primary step-btn" id="stepIn"><span aria-hidden="true">▶</span> <span id="stepLabel">Step inside your cloud</span></button>
       <p class="small">Watch your drawing come alive, then fly in. Saves as a short video you can share.</p>
@@ -266,6 +282,6 @@
 })();
 </script>
 <script src="words.js?v=2"></script>
-<script type="module" src="js/app.js?v=52"></script>
+<script type="module" src="js/app.js?v=53"></script>
 </body>
 </html>

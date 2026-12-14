@@ -4,10 +4,11 @@ import { Board, PENS, FUN_PENS, PEN_NAMES, SHAPES, COLORS, sizeToWidth, drawStro
 import { STICKERS, PACKS, FONTS, icon, textRatio } from './stickers.js?v=2';
 import { stepInside } from './inside.js';
 import { enterWorld } from './world.js';
-import { enterSky } from './sky.js?v=47';
+import { enterSky } from './sky.js?v=48';
 import { startFx } from './fx.js?v=3';
 import { seasonOf, northern, mountTree, startSnow } from './season.js?v=1';
-import { zh, T, W, toEn, WORDS_ZH, startI18n } from './i18n.js?v=3';
+import { zh, T, W, toEn, WORDS_ZH, startI18n } from './i18n.js?v=4';
+import { seal, open as openLetter, codeIn, packDrawing } from './letter.js?v=2';
 startI18n();   // 11-21 中英两版：默认英文，首屏右上角切换   // sky.js 常改，带版本号免得浏览器用旧的
 
 const $ = id => document.getElementById(id);
@@ -354,6 +355,7 @@ function setStage(s, quiet = false) {   // quiet：读档时恢复到揭晓，�
   if (s === 'reveal' && paperMode) { paperExits(); setTimeout(() => $('paperOut').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }
   else if (s === 'reveal') {
     showYou(); showOurs(Math.max(0, (ITEM.saw || []).findIndex(x => x.word.toLowerCase() === toEn(said).toLowerCase())));
+    letterReveal();
     $('stepWrap').hidden = board.isEmpty();
     $('stepLabel').textContent = ITEM.kind === 'oldsky' ? 'Step inside the painting' : 'Step inside your cloud';
     makePair();
@@ -437,6 +439,94 @@ $('share').onclick = async () => {
   }
   sheet();   // Threads、Instagram 自带的浏览器里常常没有分享单：给图，长按存
 };
+// ---------- 云来信（12-13）：把这朵云和你的画装进链接寄给朋友；朋友先画，再并排揭晓；还能寄回来 ----------
+// 画在链接 # 后面（js/letter.js），不经过服务器。统计：letter-send / letter-open / letter-done / letter-reply / reply-open
+const LETTER_CODE = paperMode ? '' : codeIn(location.hash);
+let LETTER = null;   // 收到的信：{ c, a: 寄信人, b?: 回信人 }
+// 同一页里点开另一封信（地址只换了 # 后面）浏览器不会重新加载：自己重载一次
+addEventListener('hashchange', () => { const c = codeIn(location.hash); if (c && c !== LETTER_CODE) { leaving = true; location.reload(); } });
+const cap = t => t ? t[0].toUpperCase() + t.slice(1) : t;
+const sawLine = w => w ? (zh ? `看见了${W(w)}。` : `${cap(named(w))}.`) : T('Didn’t say.');
+function paintPic(c, d) {
+  const box = c.parentElement.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+  const Wd = Math.round((box.width || 480) * dpr), Hd = Math.round(Wd * ITEM.h / ITEM.w);
+  c.width = Wd; c.height = Hd;
+  const g = c.getContext('2d');
+  // 借画板的合成：照片 + 填色 + 线 + 贴纸，和导出的图一样
+  Board.prototype.composeInto.call({ photo, strokes: d.strokes || [], stickers: d.stickers || [], _paintObj: Board.prototype._paintObj, renderStickers() {} }, g, 0, 0, Wd, Hd);
+}
+/** 两张并排：左边 left，右边 right，各是 { who, s, d } */
+function showBoth(title, left, right, buttons) {
+  $('bothTitle').textContent = title;
+  $('bothLCap').innerHTML = ''; $('bothRCap').innerHTML = '';
+  for (const [el, x] of [[$('bothLCap'), left], [$('bothRCap'), right]]) { const sm = document.createElement('small'); sm.textContent = x.who; el.append(sm, sawLine(x.s)); }
+  $('bothBar').innerHTML = '';
+  for (const [label, fn, primary] of buttons) { const b = document.createElement('button'); b.textContent = label; if (primary) b.className = 'primary'; b.onclick = fn; $('bothBar').appendChild(b); }
+  $('both').hidden = false;
+  const paint = () => { paintPic($('bothL'), left.d); paintPic($('bothR'), right.d); };
+  requestAnimationFrame(paint);
+  $('both')._paint = paint;
+}
+addEventListener('resize', () => { if (!$('both').hidden && $('both')._paint) $('both')._paint(); });
+const same = (x, y) => x && y && toEn(x).toLowerCase() === toEn(y).toLowerCase();
+const mine = () => ({ s: said, d: packDrawing(board.toJSON()) });
+const repack = x => ({ s: x.s, d: packDrawing(x.d) });
+const letterURL = code => `${location.origin}${location.pathname}?c=${encodeURIComponent(ITEM.id)}&s=letter#L=${code}`;
+/** 寄出去：手机和 Mac 上走系统分享单，不行就复制链接 */
+async function post(text, url) {
+  if (navigator.share) {
+    try { await navigator.share({ text, url }); return true; } catch (e) { if (e.name === 'AbortError') return false; }
+  }
+  try { await navigator.clipboard.writeText(`${text} ${url}`); toast(T('Link copied — paste it to a friend.')); return true; }
+  catch (_) { window.prompt(T('Copy this link and send it to a friend:'), url); return true; }
+}
+$('sendLetter').onclick = async () => {
+  if (board.isEmpty()) return;
+  const code = await seal({ v: 1, c: ITEM.id, a: mine() });
+  const ok = await post(T(ITEM.kind === 'oldsky' ? 'I saw something in this sky. What do you see? Draw yours first, then see mine.' : 'I saw something in this cloud. What do you see? Draw yours first, then see mine.'), letterURL(code));
+  if (ok) { count('letter-send'); exportedSig = sigOf(); }
+};
+async function sendBack() {
+  const code = await seal({ v: 1, c: ITEM.id, a: repack(LETTER.a), b: mine() });
+  const ok = await post(T('I drew mine — here’s what I saw in your cloud.'), letterURL(code));
+  if (ok) { count('letter-reply'); exportedSig = sigOf(); }
+}
+/** 收信的人画完、起完名：两张并排 */
+function letterReveal() {
+  if (!LETTER || LETTER.b) return;
+  const title = same(said, LETTER.a.s) ? (zh ? `你们都看见了${W(said)}！` : `You both saw ${named(said)}!`) : T('What you each saw');
+  showBoth(title, { who: T('You'), s: said, d: board.toJSON() }, { who: T('Your friend'), s: LETTER.a.s, d: LETTER.a.d },
+    [[T('↩ Send yours back'), sendBack, true]]);
+  $('letterSendTitle').textContent = T('Send this cloud to someone else');
+  $('you').hidden = true;   // 「你看见了…」上面那两张已经写了
+  if (!letterReveal.counted) { letterReveal.counted = true; count('letter-done'); }
+}
+/** 读图以后拆信：只有 a 就是收信（先画），有 b 就是回信（直接看两张） */
+async function letterBoot() {
+  if (!LETTER_CODE) return;
+  const L = await openLetter(LETTER_CODE);
+  if (!L || L.c !== ITEM.id) { count('letter-bad'); toast(T('This letter couldn’t be opened — but you can still draw on the cloud.')); return; }
+  LETTER = L;
+  if (L.b) {
+    // 寄信人打开回信：两张挪到最上面
+    count('reply-open');
+    const host = $('both'); $('letterNote').after(host); host.classList.add('reply');   // 字条 → 两张 → 标题
+    $('letterNote').hidden = false; $('letterNote').textContent = T('✉ Your friend wrote back');
+    const title = same(L.a.s, L.b.s) ? (zh ? `你们都看见了${W(L.a.s)}！` : `You both saw ${named(L.a.s)}!`) : T('Your friend answered');
+    showBoth(title, { who: T('You'), s: L.a.s, d: L.a.d }, { who: T('Your friend'), s: L.b.s, d: L.b.d },
+      [[T('Send them another cloud ↓'), () => $('rooms').scrollIntoView({ behavior: 'smooth', block: 'start' }), true]]);
+    $('ask').textContent = T('Draw on this cloud too');
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    requestAnimationFrame(() => $('letterNote').scrollIntoView({ block: 'start' }));
+    return;
+  }
+  count('letter-open');
+  $('letterNote').hidden = false;
+  $('how').textContent = T('Draw what you see first — then see what your friend saw.');
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  requestAnimationFrame(() => $('letterNote').scrollIntoView({ block: 'start' }));
+}
+
 // ---------- 走进云里：一段十几秒的小片子（js/inside.js） ----------
 $('stepIn').onclick = () => {
   count('inside');
@@ -632,7 +722,7 @@ function boot() {
     fig.classList.remove('loading');
     board.resize(); restore(); changed(); previews();
     photo.onload = () => { board.resize(); previews(); };   // 之后换纸、换画幅只重排，不再读档
-    if (paperMode) paperControls(); else carryIn();
+    if (paperMode) paperControls(); else { carryIn(); letterBoot(); }
   };
   photo.src = ITEM.src; $('photo2').src = ITEM.src;
   $('photo2').onload = () => { if (stage === 'reveal') showOurs(showing); };
@@ -643,7 +733,7 @@ function boot() {
   }, 150); });
   count(isToday ? 'view-today' : 'view-' + ITEM.kind);
   // 从下面点了别的云（网址带 #ask）：直接停在画画区域。浏览器刷新时会把旧的滚动位置恢复回来盖掉锚点，所以自己再滚一次
-  if (location.hash === '#ask') { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; requestAnimationFrame(() => $('ask').scrollIntoView({ block: 'start' })); }
+  if (location.hash === '#ask' || LETTER_CODE) { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; requestAnimationFrame(() => $('ask').scrollIntoView({ block: 'start' })); }
 }
 // ---------- 首屏：云世界（11-20）。页面先照常出来，等今天这朵的图加载完再起，免得抢带宽 ----------
 // 11-20 晚他说「加载慢」「先勾勒一个简单的图，转动后看到彩色的图」：首屏先在 cloud_21 那张真云上勾一条简单的鲸鱼
