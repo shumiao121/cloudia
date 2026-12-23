@@ -6,6 +6,7 @@ import { stepInside } from './inside.js?v=2';
 import { enterWorld } from './world.js';
 import { enterSky } from './sky.js?v=49';
 import { startFx } from './fx.js?v=3';
+import { startBand } from './band.js?v=1';
 import { seasonOf, northern, mountTree, startSnow } from './season.js?v=1';
 import { zh, T, W, toEn, WORDS_ZH, startI18n } from './i18n.js?v=4';
 import { seal, open as openLetter, codeIn, packDrawing } from './letter.js?v=3';
@@ -117,6 +118,9 @@ if (location.hostname === 'localhost' || params.has('debug')) window.__board = b
 const FX = ['birds', 'flock', 'geese', 'swallows', 'raptor', 'rainbow', 'meteor', 'sleigh', 'fireworks', 'flyout', 'all'].includes(params.get('fx')) ? params.get('fx') : null;
 const fx = paperMode ? null : startFx({ board, figure: fig, count, force: FX, holiday: SEASON?.holiday || null,
   canRun: () => stage === 'draw' && started && ITEM.kind === 'cloud' });
+// 12-23：点 Done 以后，小乐手从你画的线后面冒出来奏一句（js/band.js，和 app 同一套）
+const band = startBand({ board, figure: fig, count });
+if (window.__board) window.__band = band;
 $('zoomReset').onclick = () => board.resetZoom();
 $('zoomIn').onclick = () => board.zoomBy(1.5);
 $('zoomOut').onclick = () => board.zoomBy(1 / 1.5);
@@ -169,6 +173,7 @@ function changed() {
   $('objTip').hidden = !objTab || board.selected >= 0 || !board.stickers.length;
   if (paperMode) for (const b of $('aspects').children) { b.disabled = !empty; b.title = empty ? '' : 'Start over to change the shape'; }
   if (!empty && !started) { started = true; count('first-stroke'); }
+  if (!empty && stage === 'draw') band.warm();
   save();
 }
 
@@ -305,7 +310,14 @@ $('redo').onclick = () => board.redo();
 $('clear').onclick = () => board.clear();
 $('done').onclick = () => {
   if (focused) setFocus(false);
-  const flew = !!fx && fx.flyout();   // 一只鸟从画里飞出去：等它飞一会儿再往下滚到起名
+  board.resetZoom();
+  const show = band.play();
+  if (show) {   // 小乐手来了：先看画，他们躺回去（或点一下跳过）再往下滚到起名；这会儿已经在下面打字的不打扰
+    setStage('name'); count('done'); setTimeout(() => fig.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+    show.then(() => { if (stage !== 'name' || document.activeElement === $('word')) return; $('word').focus({ preventScroll: true }); $('naming').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+    return;
+  }
+  const flew = !!fx && fx.flyout();   // 没地方站：一只鸟从画里飞出去，等它飞一会儿再往下滚到起名
   setStage('name'); count('done'); setTimeout(() => $('word').focus({ preventScroll: true }), flew ? 1300 : 60);
   setTimeout(() => $('naming').scrollIntoView({ behavior: 'smooth', block: 'center' }), flew ? 1200 : 0);
 };
@@ -346,6 +358,7 @@ addEventListener('keyup', e => { if (e.key === ' ') { board.spaceDown = false; b
 
 function setStage(s, quiet = false) {   // quiet：读档时恢复到揭晓，不自动滚过去（11-20：首屏在上面，回来的人先看到首屏和画板）
   stage = s;
+  if (s !== 'name') band.stop();
   $('dock').hidden = s !== 'draw';
   $('naming').hidden = s !== 'name';
   $('reveal').hidden = paperMode || s !== 'reveal';

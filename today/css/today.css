@@ -72,6 +72,9 @@ body.focus { overflow: hidden; }
 .layer.touch { pointer-events: auto; touch-action: none; cursor: crosshair; }
 .layer.touch.locked { pointer-events: none; }
 .layer.wet { opacity: 1; }
+figure.board.banding { cursor: pointer; }
+.bandmute { position: absolute; right: 10px; bottom: 10px; z-index: 3; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .86); color: #28343E; font: 600 14px/1 system-ui, sans-serif; cursor: pointer; }
+.bandmute[hidden] { display: none; }
 .hint { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); background: rgba(20,28,40,.55); color: #fff;
   font-size: 14px; padding: 6px 12px; border-radius: 999px; pointer-events: none; transition: opacity .4s; white-space: nowrap; z-index: 3; }
 .sel { position: absolute; border: 1.5px dashed var(--sel); border-radius: 6px; pointer-events: none; z-index: 4; transform-origin: center; }
